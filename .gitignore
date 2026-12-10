@@ -1,0 +1,71 @@
+
+# See https://help.github.com/articles/ignoring-files/
+
+# Dependencies
+/node_modules
+/.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# Testing
+/coverage
+
+# Next.js
+/.next/
+/out/
+
+# Production
+/build
+/dist
+
+# Misc
+.DS_Store
+*.pem
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+logs/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Database backups
+/backups/
+*.sql
+*.dump
+*.backup
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+
+# Temporary debugging files
+/scratch/
+/test-bulk-upload.html
+/server/test-logging.js
+
+# Temporary files
+*.tmp
+*.bak
+
+# Build caches
+.turbo/
+.cache/

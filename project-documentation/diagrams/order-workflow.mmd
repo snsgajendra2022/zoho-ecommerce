@@ -1,0 +1,29 @@
+sequenceDiagram
+    autonumber
+    participant C as Customer (CheckoutModule)
+    participant S as Shipping API
+    participant O as Order API (storefrontApi)
+    participant Z as useProductStore (Zustand)
+    participant B as OFBiz Backend
+
+    C->>O: getStoreCheckout(storeSlug)
+    O->>B: GET /storefront/{storeSlug}/checkout
+    B-->>C: Cart items + saved shippingAddresses
+
+    alt Customer adds new address
+        C->>S: createStoreShippingAddress(storeSlug, form)
+        S->>B: POST /storefront/{storeSlug}/shipping-address
+        B-->>C: Created address with addressId
+    end
+
+    C->>C: Validate Contact Form + Address + Payment Method (UPI/Card/COD)
+    C->>O: placeStoreOrder(storeSlug, { addressId, notes, name, email })
+    O->>B: POST /storefront/{storeSlug}/placedorder
+    B-->>O: 200 OK { orderId, order, orderSuccessPath }
+    O-->>C: Order Confirmed
+
+    C->>Z: clearStoreCart(storeSlug) or clearCart()
+    C->>C: Redirect to /{storeSlug}/order-success/{orderId}
+    C->>O: getStoreOrderSuccess(storeSlug, orderId)
+    O->>B: GET /storefront/{storeSlug}/order-success/{orderId}
+    B-->>C: Full order receipt & shipping summary

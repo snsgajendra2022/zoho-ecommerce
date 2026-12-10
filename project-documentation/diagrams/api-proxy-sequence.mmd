@@ -1,0 +1,33 @@
+sequenceDiagram
+    autonumber
+    participant B as Browser Component
+    participant AC as apiClient (lib/api.ts)
+    participant RP as /rest/[...path]/route.ts
+    participant OFB as OFBiz Backend<br/>https://192.168.1.42:8443/rest
+
+    B->>AC: apiClient.get("/storefront/kartikk") or apiClient.post(...)
+    AC->>AC: Detect browser env -> rewrite to /rest/...
+    AC->>AC: Attach Bearer token (seller_access_token or access_token)
+    AC->>RP: fetch("/rest/storefront/kartikk", { signal: 15s timeout })
+
+    RP->>RP: Rewrite /rest/profile -> sellers/profile
+    alt Request has Authorization header
+        RP->>RP: Forward client Authorization header
+    else Customer-scope or Auth endpoint
+        RP->>RP: Do NOT attach admin fallback token
+    else Public / Admin endpoint without client token
+        RP->>OFB: POST /auth/token (Basic OFBIZ_USER:OFBIZ_PASSWORD)
+        OFB-->>RP: Cached 25m OFBiz Admin Bearer Token
+    end
+
+    RP->>OFB: HTTPS Request (httpsAgent rejectUnauthorized: false, 45s timeout)
+    OFB-->>RP: Raw response (gzip/deflate/br/json)
+    RP->>RP: Decompress body & attach CORS headers
+    RP-->>AC: NextResponse.json (status, data)
+
+    alt status === 401 and redirectOn401 !== false
+        AC->>AC: handleSellerUnauthorized() or handleCustomerUnauthorized()
+        AC-->>B: Clear session & redirect to /admin/login or /login?expired=true
+    else Success or handled error
+        AC-->>B: Return Response object
+    end

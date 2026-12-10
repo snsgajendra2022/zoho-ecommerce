@@ -1,0 +1,17 @@
+flowchart LR
+    A["1. Landing / Storefront<br/>(/ or /{storeSlug})"] --> B["2. Browse Catalog<br/>(/shop, /search, /{storeSlug}/category/*)"]
+    B --> C["3. Product Detail<br/>(/product/[slug] or /{storeSlug}/product/[slug])"]
+    C --> D{"Action?"}
+    D -->|"Add to Wishlist"| E["Wishlist (/wishlist)<br/>Zustand + Sync"]
+    D -->|"Add to Cart"| F["Cart (/cart or /{storeSlug}/cart)<br/>POST /storefront/{storeSlug}/cart"]
+    D -->|"Buy Now"| G{"Authenticated?"}
+    G -->|No| H["Save pending_buy_now<br/>Redirect to /login"]
+    H --> I["Login (/login)"]
+    I --> J["Checkout"]
+    G -->|Yes| J
+    F --> J["Checkout<br/>(/checkout or /{storeSlug}/checkout)"]
+    J --> K["Select/Create Shipping Address<br/>POST /storefront/{storeSlug}/shipping-address"]
+    K --> L["Select Payment Method<br/>(UPI / Card / COD)"]
+    L --> M["Place Order<br/>POST /storefront/{storeSlug}/placedorder"]
+    M --> N["Order Confirmation<br/>(/order-success/{orderId})"]
+    N --> O["Track Orders<br/>(/orders)"]

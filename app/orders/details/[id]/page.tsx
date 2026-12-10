@@ -1,0 +1,99 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { FiArrowLeft, FiPrinter } from "react-icons/fi";
+import apiClient, { getAuthToken, handleUnauthorized } from "@/lib/api";
+import { formatPrice } from "@/lib/money";
+
+export default function OrderDetailsPage() {
+  const { id } = useParams<{ id: string }>();
+  const [order, setOrder] = useState<any>(null);
+  const [message, setMessage] = useState("Loading order...");
+
+  useEffect(() => {
+    if (!getAuthToken()) {
+      handleUnauthorized(`/orders/details/${id}`);
+      return;
+    }
+    (async () => {
+      const res = await apiClient.get(`/orders/${encodeURIComponent(id)}`);
+      const json = res.ok ? await res.json().catch(() => null) : null;
+      const data = json?.data?.order || json?.order;
+      if (data) setOrder(data);
+      else setMessage("This order could not be loaded.");
+    })();
+  }, [id]);
+
+  if (!order) {
+    return <main className="max-w-3xl mx-auto px-4 py-16 text-center text-sm text-[var(--text-secondary)]">{message}</main>;
+  }
+
+  const address = [order.shipAddress1, order.shipAddress2, order.shipCity, order.shipPostalCode, order.shipCountry]
+    .filter(Boolean)
+    .join(", ");
+
+  return (
+    <main className="max-w-3xl mx-auto px-4 sm:px-6 py-10 w-full">
+      <div className="flex items-center justify-between gap-3 mb-5 print:hidden">
+        <Link href="/orders" className="flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)]">
+          <FiArrowLeft /> My Orders
+        </Link>
+        <Link href={`/invoice/${order.orderId}`} className="ml-auto text-xs font-bold underline text-[var(--text-primary)]">
+          View invoice
+        </Link>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--btn-primary)] text-[var(--btn-primary-text)] text-xs font-bold"
+        >
+          <FiPrinter /> Print / Save PDF
+        </button>
+      </div>
+
+      <div className="bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-2xl p-6 space-y-6 text-sm text-[var(--text-primary)]">
+        <div className="flex flex-wrap justify-between gap-3">
+          <div>
+            <h1 className="text-xl font-bold">Order #{order.orderId}</h1>
+            {order.orderDate && <p className="text-xs text-[var(--text-secondary)] mt-1">{new Date(order.orderDate).toLocaleString("en-IN")}</p>}
+          </div>
+          {order.status && <span className="self-start text-xs font-bold uppercase border border-[var(--border-color)] rounded-full px-3 py-1">{order.status}</span>}
+        </div>
+
+        <div>
+          <h2 className="text-xs font-bold uppercase text-[var(--text-secondary)] mb-1">Deliver to</h2>
+          <p className="font-semibold">{order.shipToName || order.customerName}</p>
+          <p>{address}</p>
+          <p className="text-[var(--text-secondary)]">{order.email}</p>
+        </div>
+
+        <table className="w-full">
+          <thead>
+            <tr className="text-xs uppercase text-[var(--text-secondary)] border-b border-[var(--border-color)]">
+              <th className="text-left py-2">Item</th>
+              <th className="text-right py-2">Qty</th>
+              <th className="text-right py-2">Price</th>
+              <th className="text-right py-2">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(order.items || []).map((item: any, idx: number) => (
+              <tr key={item.orderItemSeqId || idx} className="border-b border-[var(--border-color)]">
+                <td className="py-2">{item.name || item.productId}</td>
+                <td className="py-2 text-right">{item.quantity}</td>
+                <td className="py-2 text-right">{formatPrice(item.price)}</td>
+                <td className="py-2 text-right">{formatPrice(Number(item.price) * Number(item.quantity))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <p className="flex justify-between text-base font-black">
+          <span>Total</span>
+          <span>{formatPrice(order.total)}</span>
+        </p>
+      </div>
+    </main>
+  );
+}

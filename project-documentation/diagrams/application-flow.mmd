@@ -1,0 +1,28 @@
+flowchart TD
+    Start([User Visits Application]) --> RouteCheck{Route Type?}
+
+    RouteCheck -->|"/"| Landing["Platform Landing Page<br/>(components/LandingPage.tsx)"]
+    RouteCheck -->|"/shop, /product, /search"| GlobalCatalog["Global Storefront Catalog"]
+    RouteCheck -->|"/{storeSlug}/*"| ReservedCheck{isReservedSlug?}
+    RouteCheck -->|"/login, /register, /forgot-password"| CustomerAuth["Customer Auth Flow"]
+    RouteCheck -->|"/admin/*"| AdminGuard{isSellerAuthenticated?}
+
+    ReservedCheck -->|No| TenantStore["Multi-Tenant Storefront<br/>(GET /storefront/{storeSlug})"]
+    ReservedCheck -->|Yes| DedicatedRoute["Dedicated App Route<br/>(/cart, /checkout, /wishlist, /orders, /profile)"]
+
+    TenantStore --> TenantStatus{Store ACTIVE?}
+    TenantStatus -->|No| NotFound["404 Not Found"]
+    TenantStatus -->|Yes| RenderStore["Render Dynamic Storefront<br/>(Banners, Categories, Collections, Products)"]
+
+    RenderStore --> ShopActions["Browse / Search / Add to Cart / Wishlist"]
+    GlobalCatalog --> ShopActions
+
+    ShopActions --> CartPage["Cart Page (/cart or /{storeSlug}/cart)"]
+    CartPage --> AuthCheckCart{Customer Logged In?}
+    AuthCheckCart -->|No| CustomerAuth
+    AuthCheckCart -->|Yes| CheckoutPage["Checkout (/checkout or /{storeSlug}/checkout)"]
+    CheckoutPage --> PlaceOrder["POST /storefront/{storeSlug}/placedorder"]
+    PlaceOrder --> OrderSuccess["Order Success Page<br/>(/order-success/{orderId})"]
+
+    AdminGuard -->|No & Not Auth Route| RedirectSellerLogin["Redirect to /admin/login?redirect=..."]
+    AdminGuard -->|Yes or /admin/login or /admin/register| AdminModule["Seller Admin Portal<br/>(Dashboard, Products, Categories, Orders,<br/>Banners, Collections, Zoho, Theme, Bulk Upload)"]

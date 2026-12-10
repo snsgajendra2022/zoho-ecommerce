@@ -1,0 +1,40 @@
+sequenceDiagram
+    autonumber
+    participant U as User (Browser)
+    participant P as Auth Page (/login or /admin/login)
+    participant API as apiClient (/rest/...)
+    participant NA as NextAuth (/api/auth)
+    participant AM as authManager (localStorage)
+    participant OFB as OFBiz Backend (8443/rest)
+
+    rect rgb(235, 245, 255)
+        Note over U,OFB: Flow A: Customer Authentication
+        U->>P: Submit email/username + password on /login
+        P->>API: POST /rest/auth/login
+        API->>OFB: POST /auth/login
+        OFB-->>API: 200 OK { access_token, userLoginId, user }
+        API-->>P: Return JWT & user metadata
+        P->>AM: setCustomerSession() -> localStorage (access_token, userLoginId, customer_user)
+        P->>NA: signIn("credentials", { redirect: false })
+        NA->>OFB: Verify credentials & issue NextAuth JWT cookie (15m maxAge)
+        P-->>U: Redirect to callbackUrl or pending Buy Now checkout
+    end
+
+    rect rgb(255, 245, 235)
+        Note over U,OFB: Flow B: Seller Registration (No Auto-Login)
+        U->>P: Fill registration form on /admin/register
+        P->>API: POST /rest/auth/signup (fallback: /auth/seller/signup)
+        API->>OFB: POST /auth/signup
+        OFB-->>API: 200 OK (account created)
+        P-->>U: Toast: "Registration successful. Please log in." -> Redirect to /admin/login
+    end
+
+    rect rgb(235, 255, 240)
+        Note over U,OFB: Flow C: Seller Login & Admin Access
+        U->>P: Submit credentials on /admin/login
+        P->>API: POST /rest/auth/seller/login (fallback: /auth/login)
+        API->>OFB: POST /auth/seller/login
+        OFB-->>API: 200 OK { access_token, slug, storeName, role }
+        P->>AM: setSellerSession() -> localStorage (seller_access_token, seller_slug, ...)
+        P-->>U: Redirect to /admin (verified by AdminLayout)
+    end

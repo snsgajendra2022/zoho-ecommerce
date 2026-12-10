@@ -1,0 +1,23 @@
+graph LR
+    subgraph Zustand["Zustand Stores (app/_zustand/)"]
+        Cart["useProductStore (store.ts)<br/>Persisted: sessionStorage ('products-storage')<br/>Multi-tenant cart items by storeSlug"]
+        Wish["useWishlistStore (wishlistStore.ts)<br/>In-memory wishlist & wishQuantity"]
+        Theme["useThemeStore (themeStore.ts)<br/>Persisted: localStorage ('zoho-theme-config')<br/>Colors, Layout, Header, Footer, Category, Typography"]
+        Notif["useNotificationStore (notificationStore.ts)<br/>In-memory notifications, unreadCount, filters"]
+        Pag["usePaginationStore (paginationStore.ts)<br/>Current catalog page"]
+        Sort["useSortStore (sortStore.ts)<br/>Catalog sortBy mode"]
+    end
+
+    subgraph ReactCtx["React Context & Session"]
+        StoreCtx["StoreRootProvider (context/StoreContext.tsx)<br/>In-memory Map cache per storeSlug"]
+        NextAuth["NextAuth SessionProvider<br/>Customer JWT Cookie"]
+        LocalAuth["authManager.ts<br/>localStorage: seller_* & access_token"]
+    end
+
+    Cart -->|"CartElement, CartModule, CheckoutModule"| UI["UI Components"]
+    Wish -->|"HeartElement, WishlistModule, ProductItem"| UI
+    Theme -->|"ThemeApplier, Header, Admin Theme Studio"| UI
+    Notif -->|"NotificationBell, /notifications"| UI
+    StoreCtx -->|"Header, Storefront, StoreUrl Builders"| UI
+    LocalAuth -->|"AdminLayout, apiClient"| UI
+    NextAuth -->|"HeaderUserMenu, CartModule, CheckoutModule"| UI

@@ -1,0 +1,20 @@
+flowchart TD
+    Start(["User Opens Cart Page<br/>/cart or /{storeSlug}/cart"]) --> CheckAuth{"isCustomerAuthenticated<br/>or NextAuth session?"}
+    CheckAuth -->|No| ShowUnauth["Render Sign-In Prompt<br/>Link to /login?callbackUrl=..."]
+    CheckAuth -->|Yes| FetchCart["cartApi.fetchCart(storeSlug)<br/>GET /storefront/{storeSlug}/cart or GET /cart"]
+
+    FetchCart --> ResStatus{"HTTP Status?"}
+    ResStatus -->|401| ShowUnauth
+    ResStatus -->|Error| ShowError["Render Error Banner + Retry Button"]
+    ResStatus -->|200 OK| HasItems{"items.length > 0?"}
+
+    HasItems -->|No| EmptyCart["Clear store slice in Zustand<br/>Render Empty Cart State"]
+    HasItems -->|Yes| SyncZustand["Normalize & Sync to useProductStore<br/>setCartItems(mapped, storeSlug)"]
+
+    SyncZustand --> UserAction{"User Action?"}
+    UserAction -->|"+ / - Quantity"| UpdateQty["cartApi.updateCart(productId, qty, storeSlug)<br/>POST /storefront/{storeSlug}/cart"]
+    UserAction -->|"Remove Item"| RemoveItem["cartApi.updateCart(productId, 0, storeSlug)<br/>removeFromCart()"]
+    UserAction -->|"Proceed to Checkout"| GoCheckout["Navigate to /{storeSlug}/checkout or /checkout"]
+
+    UpdateQty --> Refresh["Recalculate Totals & Update UI"]
+    RemoveItem --> Refresh

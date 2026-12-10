@@ -1,0 +1,10 @@
+flowchart TD
+    A["1. Seller Registration<br/>(/admin/register)<br/>POST /auth/signup"] --> B["2. Redirect to Login<br/>(/admin/login)<br/>(No Auto-Login)"]
+    B --> C["3. Seller Login<br/>POST /auth/seller/login<br/>setSellerSession()"]
+    C --> D["4. Admin Dashboard<br/>(/admin)<br/>KPIs & Quick Actions"]
+
+    D --> E["5a. Connect Zoho Commerce<br/>(/admin/zoho)<br/>Sync Orgs, Categories, Products, Orders"]
+    D --> F["5b. Manage Catalog<br/>Products (/admin/products)<br/>Bulk Upload (/admin/bulk-upload)<br/>Categories & Collections"]
+    D --> G["5c. Customize Storefront<br/>Banners (/admin/banners)<br/>Theme Studio (/admin/theme/*)"]
+    D --> H["5d. Fulfill Orders<br/>(/admin/orders)<br/>Inspect & Manage Orders"]
+    D --> I["5e. Store Profile<br/>(/admin/profile)<br/>View Public Storefront /{storeSlug}"]

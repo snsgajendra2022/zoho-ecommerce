@@ -1,0 +1,18 @@
+flowchart TD
+    Req["Incoming Request: /{firstSegment}/..."] --> Reserved{"RESERVED_SLUGS.has(firstSegment)?"}
+    Reserved -->|Yes| AppRoutes["Route to Standard App Page<br/>(/admin, /shop, /cart, /login, /api, /rest, ...)"]
+    Reserved -->|No| TenantMatch["app/[storeSlug]/page.tsx & StoreRootProvider"]
+
+    TenantMatch --> FetchStore["SSR: getStorefront(storeSlug)<br/>Fallback: getSellerDetails(storeSlug)"]
+    FetchStore --> Found{"Store Exists &<br/>status === ACTIVE?"}
+    Found -->|No| NotFound["Return HTTP 404 (notFound())"]
+    Found -->|Yes| Hydrate["StoreRootProvider caches storefront,<br/>theme, layout, navigation, banners"]
+
+    Hydrate --> SubRoutes{"Sub-route?"}
+    SubRoutes -->|"/{storeSlug}"| StoreHome["Seller Storefront Home"]
+    SubRoutes -->|"/{storeSlug}/category/{catSlug}"| StoreCat["Store Category Page"]
+    SubRoutes -->|"/{storeSlug}/collections/{colSlug}"| StoreCol["Store Collection Page"]
+    SubRoutes -->|"/{storeSlug}/product/{prodSlug}"| StoreProd["Store Product Detail"]
+    SubRoutes -->|"/{storeSlug}/cart"| StoreCart["Store-Scoped Cart"]
+    SubRoutes -->|"/{storeSlug}/checkout"| StoreCheckout["Store-Scoped Checkout"]
+    SubRoutes -->|"/{storeSlug}/order-success/{id}"| StoreSuccess["Store-Scoped Order Success"]
