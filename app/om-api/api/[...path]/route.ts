@@ -10,7 +10,6 @@ function resolveOmUpstream() {
 }
 
 const OM_PROXY_TARGET = resolveOmUpstream();
-const OM_AUTH_TOKEN = process.env.OM_AUTH_TOKEN?.trim() || "";
 
 const DROP_REQUEST_HEADERS = new Set([
   "accept-encoding",
@@ -51,16 +50,16 @@ async function proxyToOm(request: NextRequest, path: string[]) {
     headers.set(key, value);
   });
 
-  // Always authenticate upstream with server OM_AUTH_TOKEN.
-  // Browser may send OFBiz ecommerce JWTs (invalid for OM) — never forward those.
-  headers.delete("authorization");
-  if (OM_AUTH_TOKEN) {
+  // Forward the logged-in user's Bearer token from the browser (set after login).
+  // Do not inject a static OM_AUTH_TOKEN — each user must authenticate with their own session.
+  const incomingAuth = request.headers.get("authorization")?.trim();
+  if (incomingAuth) {
     headers.set(
       "authorization",
-      OM_AUTH_TOKEN.startsWith("Bearer ")
-        ? OM_AUTH_TOKEN
-        : `Bearer ${OM_AUTH_TOKEN}`
+      incomingAuth.startsWith("Bearer ") ? incomingAuth : `Bearer ${incomingAuth}`
     );
+  } else {
+    headers.delete("authorization");
   }
 
   headers.set("accept", request.headers.get("accept") || "application/json");
