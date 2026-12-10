@@ -1,4 +1,9 @@
+import path from "path";
+import { fileURLToPath } from "url";
+
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+
+const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
 // REST_API_URL is the single source of truth – read from the environment only.
 // Fail fast at build time if not configured.
@@ -9,6 +14,8 @@ if (!REST_API_URL) {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    // Match garden-booking: compile om-ai-assistant for the Next bundler.
+    transpilePackages: ["om-ai-assistant"],
     experimental: {
         optimizePackageImports: [
             'react-icons',
@@ -60,6 +67,13 @@ const nextConfig = {
             hostname: 'cdn.pixabay.com',
           },
         ],
+      },
+      webpack: (config) => {
+        config.resolve.alias = {
+          ...config.resolve.alias,
+          "om-ai-assistant/react": path.join(rootDir, "node_modules/om-ai-assistant/dist/cjs/react/index.js"),
+        };
+        return config;
       },
     // Expose REST_API_URL and NEXT_PUBLIC_REST_API_URL so all API calls start with https://192.168.1.42:8443/rest
     env: {

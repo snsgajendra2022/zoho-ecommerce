@@ -2,8 +2,19 @@
 
 import React from "react";
 import dynamic from "next/dynamic";
-import { OM_API_URL, useOmAuthToken } from "@/hooks/useOmAuthToken";
+import {
+  OM_API_URL,
+  OM_PROJECT_ID,
+  OM_PROJECT_NAME,
+  useOmHostIdentity,
+} from "@/hooks/useOmAuthToken";
 
+/**
+ * Same pattern as garden-booking `WhatsAppAiPanel`:
+ * - apiUrl is always same-origin `/om-api`
+ * - Next route proxies to OM_PROXY_TARGET and injects OM_AUTH_TOKEN
+ * - Stable projectId/projectName prevent origin-lock 403s
+ */
 const OM = dynamic(
   () => import("om-ai-assistant/react").then((mod) => mod.OM),
   {
@@ -22,7 +33,18 @@ const OM = dynamic(
 );
 
 export default function AssistantClient() {
-  const authToken = useOmAuthToken();
+  const { authToken, userId, role } = useOmHostIdentity();
 
-  return <OM apiUrl={OM_API_URL} authToken={authToken} />;
+  return (
+    <div className="whatsapp-ai-host">
+      <OM
+        apiUrl={OM_API_URL}
+        authToken={authToken}
+        projectId={OM_PROJECT_ID}
+        projectName={OM_PROJECT_NAME}
+        userId={userId}
+        role={role}
+      />
+    </div>
+  );
 }

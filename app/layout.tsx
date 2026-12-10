@@ -36,7 +36,6 @@ export const metadata: Metadata = {
 import { authOptions } from "@/lib/auth";
 import StoreAccountRoute from "@/components/StoreAccountRoute";
 import WhatsAppChatButton from "@/components/WhatsAppChatButton";
-import OmHostBridgeClient from "@/components/OmHostBridgeClient";
 import { StoreRootProvider } from "@/context/StoreContext";
 
 export default async function RootLayout({
@@ -58,7 +57,6 @@ export default async function RootLayout({
             <ThemeApplier />
             <StoreAccountRoute />
             <WhatsAppChatButton />
-            <OmHostBridgeClient />
             <SessionTimeoutWrapper />
             <Header />
             <Providers>
