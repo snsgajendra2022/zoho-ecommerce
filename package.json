@@ -24,7 +24,7 @@
     "nanoid": "^5.0.6",
     "next": "^15.5.3",
     "next-auth": "^4.24.11",
-    "om-ai-assistant": "file:../OMWhatsAppAI/whatsapp-plugin/om-ai-assistant-1.3.27.tgz",
+    "om-ai-assistant": "^1.3.27",
     "react": "^18.3.1",
     "react-apexcharts": "^1.4.1",
     "react-dom": "^18.3.1",
