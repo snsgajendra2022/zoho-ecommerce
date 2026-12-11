@@ -7,19 +7,22 @@ function getBackendUrl(): string {
   return getRestApiUrl();
 }
 
+/** Fail fast so the UI does not hang ~45s when OFBiz is down/slow. */
+const PROXY_TIMEOUT_MS = 12_000;
+
 const httpsAgent = new https.Agent({
   keepAlive: true,
   rejectUnauthorized: false,
   maxSockets: 100,
   maxFreeSockets: 20,
-  timeout: 45000,
+  timeout: PROXY_TIMEOUT_MS,
 });
 
 const httpAgent = new http.Agent({
   keepAlive: true,
   maxSockets: 100,
   maxFreeSockets: 20,
-  timeout: 45000,
+  timeout: PROXY_TIMEOUT_MS,
 });
 
 import zlib from "zlib";
@@ -55,7 +58,7 @@ function proxyRequest(
           method,
           headers: reqHeaders,
           rejectUnauthorized: false, // Bypass self-signed certs
-          timeout: 45000,
+          timeout: PROXY_TIMEOUT_MS,
           agent: isHttps ? httpsAgent : httpAgent,
         },
         (res) => {
@@ -128,13 +131,15 @@ async function handleProxy(
 
     const targetUrl = pathStr ? `${getBackendUrl()}/${pathStr}${search}` : `${getBackendUrl()}${search}`;
 
-    const headers: Record<string, string> = {};
-    request.headers.forEach((value, key) => {
-      headers[key] = value;
-    });
+    // Forward only headers the backend needs — dumping every browser header slows TLS + OFBiz.
+    const headers: Record<string, string> = {
+      Accept: request.headers.get("accept") || "application/json",
+    };
+    const contentType = request.headers.get("content-type");
+    if (contentType) headers["content-type"] = contentType;
 
     const autoAuth = await getAuthHeaderForProxy(request);
-    if (autoAuth.Authorization && !headers.authorization) {
+    if (autoAuth.Authorization) {
       headers["authorization"] = autoAuth.Authorization;
     }
 

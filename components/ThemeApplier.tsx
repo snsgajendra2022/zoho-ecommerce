@@ -46,9 +46,11 @@ export default function ThemeApplier() {
       return;
     }
 
+    // Prefer theme already provided by SSR / StoreContext — skip an extra /theme round-trip.
     if (contextTheme && typeof contextTheme === "object") {
       const normalized = normalizeThemeConfiguration(contextTheme);
       applyThemeConfig({ ...normalized, storeSlug: activeStoreSlug });
+      return;
     }
 
     let cancelled = false;
@@ -56,7 +58,7 @@ export default function ThemeApplier() {
       if (cancelled) return;
       if (res.ok && res.data) {
         applyThemeConfig({ ...res.data, storeSlug: activeStoreSlug });
-      } else if (!contextTheme) {
+      } else {
         applyThemeConfig({ ...DEFAULT_THEME_CONFIG, storeSlug: activeStoreSlug });
       }
     });

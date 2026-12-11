@@ -4,17 +4,27 @@ import React, { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { isSellerAuthenticated } from "@/lib/authManager";
 
+function readSellerAuthNow() {
+  if (typeof window === "undefined") return false;
+  try {
+    return isSellerAuthenticated();
+  } catch {
+    return false;
+  }
+}
+
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const isAuthRoute =
     pathname === "/admin/login" || pathname === "/admin/register";
 
-  const [mounted, setMounted] = useState(false);
-  const [isAuthorized, setIsAuthorized] = useState<boolean>(false);
+  // Start authorized immediately when a seller token already exists — skip spinner flash.
+  const [isAuthorized, setIsAuthorized] = useState(() =>
+    isAuthRoute ? true : readSellerAuthNow()
+  );
 
   useEffect(() => {
-    setMounted(true);
     if (isAuthRoute) {
       setIsAuthorized(true);
       return;
@@ -43,13 +53,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     };
   }, [pathname, isAuthRoute, router]);
 
-  // Auth pages render directly
   if (isAuthRoute) {
     return <>{children}</>;
   }
 
-  // Before mounting on client or while verifying seller authorization
-  if (!mounted || !isAuthorized) {
+  if (!isAuthorized) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#F6F8FC]">
         <div className="flex flex-col items-center gap-3">

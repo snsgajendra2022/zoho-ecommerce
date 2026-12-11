@@ -92,7 +92,8 @@ export const apiClient = {
     
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      // Keep under the /rest proxy timeout so hung backends fail quickly in the UI.
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
       let res = await fetch(url, { ...defaultOptions, ...options, signal: controller.signal });
       clearTimeout(timeoutId);
 

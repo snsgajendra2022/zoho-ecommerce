@@ -155,10 +155,12 @@ const Header = () => {
     }
   };
 
+  // Fetch once per session email — not on every pathname change (that made nav feel laggy).
   useEffect(() => {
     if (isExcluded) return;
     getUserByEmail();
-  }, [session?.user?.email, wishlist.length, pathname, isExcluded]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: avoid refetch on route clicks
+  }, [session?.user?.email, isExcluded]);
 
   const { themeId, headerStyle: globalHeaderStyle, borderRadius } = useThemeStore();
   const headerStyle = storeContext?.theme?.headerStyle || globalHeaderStyle;

@@ -105,7 +105,12 @@ export default async function SellerStorefrontPage({ params, searchParams }: Sto
   const latestProducts = deduplicateProducts(storefront?.latestProducts || [], verifiedSlug);
   const sellerProducts = sellerData?.products || [];
 
-  const catalog = await getStoreProducts(verifiedSlug);
+  // Fetch catalog + banners + theme in parallel (was sequential — 3× backend RTT).
+  const [catalog, banners, publishedTheme] = await Promise.all([
+    getStoreProducts(verifiedSlug),
+    getStoreBanners(verifiedSlug),
+    getStoreTheme(verifiedSlug),
+  ]);
 
   const allRawProducts = [
     ...(catalog?.products || []),
@@ -158,12 +163,6 @@ export default async function SellerStorefrontPage({ params, searchParams }: Sto
   const navigation = Array.isArray(storefront?.navigation) && (storefront?.navigation?.length ?? 0) > 0
     ? (storefront?.navigation || [])
     : [{ label: "Home", href: `/${verifiedSlug}`, type: "home" }];
-
-  // 7. Storefront Banners: GET /storefront/{storeSlug}/banners
-  const banners = await getStoreBanners(verifiedSlug);
-
-  // 8. Seller theme: layout and category style are rendered here on the server
-  const publishedTheme = await getStoreTheme(verifiedSlug);
   const { layoutId, categoryStyle } = normalizeThemeConfiguration(publishedTheme || storefront?.theme);
   const layout = LAYOUTS[layoutId];
 
