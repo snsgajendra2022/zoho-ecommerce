@@ -1,4 +1,5 @@
 import apiClient from "@/lib/api";
+import { apiError } from "@/lib/apiError";
 import {
   getStoreCart as apiGetStoreCart,
   updateStoreCart as apiUpdateStoreCart,
@@ -172,7 +173,7 @@ export const cartApi = {
           ok: false,
           status: res.status,
           cart: null,
-          error: `Cart update failed (HTTP ${res.status})`,
+          error: await apiError(res, `Cart update failed (HTTP ${res.status})`),
         };
       }
       const json = await res.json().catch(() => null);

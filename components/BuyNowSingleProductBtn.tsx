@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { FiArrowRight, FiLoader } from "react-icons/fi";
 import cartApi from "@/lib/cartApi";
+import { NEEDS_VARIANT } from "@/lib/variants";
 import { buildCheckoutUrl } from "@/lib/storeUrl";
 
 const BuyNowSingleProductBtn = ({
@@ -72,6 +73,8 @@ const BuyNowSingleProductBtn = ({
             price: product.price,
             name: product.title || (product as any).name,
             storeSlug: resolvedStoreSlug,
+
+            productSlug: (product as any).slug,
           })
         );
       }
@@ -121,6 +124,9 @@ const BuyNowSingleProductBtn = ({
           title: product.title || (product as any).name || "Product",
           price: Number(product.price) || 0,
           image: product.mainImage || "/product_placeholder.jpg",
+          slug: (product as any).slug,
+          attributes: (product as any).attributes,
+          parentProductId: (product as any).parentProductId,
           amount: qty,
           storeSlug: resolvedStoreSlug,
         }, resolvedStoreSlug);
@@ -131,7 +137,12 @@ const BuyNowSingleProductBtn = ({
         router.push(checkoutDest);
       } else {
         setBtnState("idle");
-        if (res.status !== 401) {
+        if (NEEDS_VARIANT.test(res.error || "")) {
+          // A card for a product with sizes/colours: the choice is made on its page
+          toast("Choose a size or colour first", { id: "choose-variant" });
+          const prefix = resolvedStoreSlug !== "default" ? `/${resolvedStoreSlug}` : "";
+          router.push(`${prefix}/product/${(product as any).slug || productId}`);
+        } else if (res.status !== 401) {
           toast.error(res.error || "Failed to process Buy Now request");
         }
       }

@@ -91,11 +91,26 @@ export const apiClient = {
     };
     
     try {
-      const controller = new AbortController();
       // Keep under the /rest proxy timeout so hung backends fail quickly in the UI.
-      const timeoutId = setTimeout(() => controller.abort(), 12000);
-      let res = await fetch(url, { ...defaultOptions, ...options, signal: controller.signal });
-      clearTimeout(timeoutId);
+      const send = async () => {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 12000);
+        try {
+          return await fetch(url, { ...defaultOptions, ...options, signal: controller.signal });
+        } finally {
+          clearTimeout(timeoutId);
+        }
+      };
+      let res: Response;
+      try {
+        res = await send();
+      } catch (err) {
+        // A read cut short by a page refresh or a slow first compile: try once more.
+        // Writes are never repeated.
+        const method = String(options?.method || "GET").toUpperCase();
+        if (method !== "GET") throw err;
+        res = await send();
+      }
 
       // Centralized 401 / Expired Token Handling
       const isAuthEndpoint =

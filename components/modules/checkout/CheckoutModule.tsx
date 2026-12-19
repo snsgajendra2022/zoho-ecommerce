@@ -12,6 +12,8 @@ import apiClient, { handleUnauthorized, getCustomerUser, getCustomerUserLoginId 
 import shippingApi, { ShippingAddress } from "@/lib/shippingApi";
 import cartApi from "@/lib/cartApi";
 import { toCartItems } from "@/lib/cartItems";
+import { formatAttributes } from "@/lib/variants";
+import { readCharges } from "@/lib/charges";
 import { placeStoreOrder, getStoreCheckout } from "@/lib/storefrontApi";
 import { Loader } from "@/components/Loader";
 import { buildCheckoutUrl, buildOrderSuccessUrl, buildStoreUrl } from "@/lib/storeUrl";
@@ -23,26 +25,14 @@ import {
   FiMapPin,
   FiAlertCircle,
   FiX,
-  FiCreditCard,
-  FiSmartphone,
   FiTruck,
   FiShoppingBag,
   FiPackage,
 } from "react-icons/fi";
 
+// Only Cash on Delivery: there is no payment gateway yet, so offering UPI or card
+// would look like the customer had paid when no money was taken.
 const PAYMENT_METHODS = [
-  {
-    id: "upi",
-    label: "UPI",
-    description: "Pay securely using UPI",
-    icon: FiSmartphone,
-  },
-  {
-    id: "card",
-    label: "Credit / Debit Card",
-    description: "Pay securely using your card",
-    icon: FiCreditCard,
-  },
   {
     id: "cod",
     label: "Cash on Delivery",
@@ -71,7 +61,7 @@ export const CheckoutModule = ({ storeSlug: propStoreSlug }: CheckoutModuleProps
   const [authError, setAuthError] = useState<string | null>(null);
 
   // Payment Method Selection State
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethodType | null>(null);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethodType | null>("cod");
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
   // Contact Information Form State
@@ -115,6 +105,11 @@ export const CheckoutModule = ({ storeSlug: propStoreSlug }: CheckoutModuleProps
 
   const checkoutProducts = resolvedStoreSlug ? getStoreProducts(resolvedStoreSlug) : products;
   const checkoutTotal = resolvedStoreSlug ? getStoreTotal(resolvedStoreSlug) : total;
+  // Delivery and GST come from the server's cart; nothing is worked out here
+  const [serverCart, setServerCart] = useState<any>(null);
+  const charges = readCharges(serverCart);
+  const payable =
+    charges.shipping !== undefined && Number(serverCart?.total) > 0 ? Number(serverCart.total) : checkoutTotal;
 
   // Select an address and sync default contact info if empty
   const handleSelectAddress = useCallback((addr: ShippingAddress) => {
@@ -216,6 +211,7 @@ export const CheckoutModule = ({ storeSlug: propStoreSlug }: CheckoutModuleProps
         if (chkRes.status === 401) {
           handleUnauthorized(currentCheckoutUrl);
         }
+        setServerCart((chkRes.checkout as any)?.cart || null);
       });
     }
 
@@ -1385,7 +1381,7 @@ export const CheckoutModule = ({ storeSlug: propStoreSlug }: CheckoutModuleProps
 
                 {/* Transparent Payment Processing Disclaimer */}
                 <div className="mt-3.5 p-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] text-[11px] text-[var(--text-secondary)] leading-relaxed">
-                  <strong>Payment Notice:</strong> Select your preferred payment option above. The order will be registered in the merchant store system and payment will be settled upon delivery / merchant invoice according to the seller&apos;s fulfillment terms.
+                  <strong>Payment Notice:</strong> No payment is taken now. You pay when your order is delivered.
                 </div>
 
                 {paymentError && (
@@ -1448,6 +1444,9 @@ export const CheckoutModule = ({ storeSlug: propStoreSlug }: CheckoutModuleProps
                   </div>
                   <div className="flex-1 min-w-0">
                     <h4 className="text-sm font-semibold text-[var(--text-primary)] line-clamp-1">{product?.title}</h4>
+                    {product?.attributes && (
+                      <p className="text-xs text-[var(--text-secondary)] mt-0.5">{formatAttributes(product.attributes)}</p>
+                    )}
                     <p className="text-xs text-[var(--text-secondary)] mt-0.5">Qty: {product?.amount}</p>
                   </div>
                   <p className="text-sm font-bold text-[var(--text-primary)] flex-shrink-0">
@@ -1462,13 +1461,23 @@ export const CheckoutModule = ({ storeSlug: propStoreSlug }: CheckoutModuleProps
                 <dt>Subtotal</dt>
                 <dd className="font-semibold text-[var(--text-primary)]">₹{Number(checkoutTotal).toLocaleString()}</dd>
               </div>
-              <div className="text-xs text-[var(--text-secondary)] bg-[var(--bg-primary)] p-2.5 rounded-lg border border-[var(--border-color)]">
-                Standard shipping &amp; tax included as calculated by order services.
+              {/* With no charge from the server, the order really is delivered free */}
+              <div className="flex items-center justify-between text-[var(--text-secondary)]">
+                <dt>Delivery</dt>
+                <dd className="font-semibold text-[var(--text-primary)]">
+                  {charges.shipping ? `₹${charges.shipping.toLocaleString()}` : "Free"}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between text-[var(--text-secondary)]">
+                <dt>GST</dt>
+                <dd className="font-semibold text-[var(--text-primary)]">
+                  {charges.tax ? `₹${charges.tax.toLocaleString()} (included)` : "Included in price"}
+                </dd>
               </div>
               <div className="flex items-center justify-between border-t border-[var(--border-color)] pt-3 text-base">
                 <dt className="font-bold text-[var(--text-primary)]">Total</dt>
                 <dd className="font-extrabold text-xl text-[var(--text-primary)]">
-                  ₹{Number(checkoutTotal).toLocaleString()}
+                  ₹{Number(payable).toLocaleString()}
                 </dd>
               </div>
             </dl>

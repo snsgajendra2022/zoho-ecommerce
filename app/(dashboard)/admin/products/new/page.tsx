@@ -11,6 +11,9 @@ import itemsApi from "@/lib/itemsApi";
 import { convertCategoryNameToURLFriendly as convertSlugToURLFriendly } from "@/utils/categoryFormating";
 import { sanitizeFormData } from "@/lib/form-sanitize";
 import toast from "react-hot-toast";
+import VariantsEditor from "@/components/VariantsEditor";
+import TaxFields, { EMPTY_TAX_FORM, TAX_NOT_SAVED, taxFormFromItem, taxPayload, taxWasKept } from "@/components/TaxFields";
+import { EMPTY_VARIANT_DRAFT, draftFromItem, draftToPayload, type VariantDraft } from "@/lib/variantDraft";
 import {
   FiArrowLeft,
   FiBox,
@@ -70,6 +73,8 @@ const AddNewProductPage = () => {
   });
 
   const [units, setUnits] = useState("");
+  const [taxInfo, setTaxInfo] = useState(EMPTY_TAX_FORM);
+  const [variantDraft, setVariantDraft] = useState<VariantDraft>(EMPTY_VARIANT_DRAFT);
   const [categories, setCategories] = useState<any[]>([]);
   const [merchants, setMerchants] = useState<any[]>([]);
   const [loadingData, setLoadingData] = useState(true);
@@ -203,6 +208,15 @@ const AddNewProductPage = () => {
       return;
     }
 
+    if (taxInfo.gstRate === "") {
+      toast.error("Select the GST % for this product");
+      return;
+    }
+    if (taxInfo.chargeDelivery && !(Number(taxInfo.shippingFee) > 0)) {
+      toast.error("Enter the delivery charge, or choose free delivery");
+      return;
+    }
+
     const assignedProductId = String(
       product.productId?.trim() ||
       product.sku?.trim() ||
@@ -212,6 +226,16 @@ const AddNewProductPage = () => {
 
     if (!assignedProductId) {
       toast.error("Product ID is required");
+      return;
+    }
+
+    if (!variantDraft.rows.length && variantDraft.options.some((o) => o.values.trim())) {
+      toast.error("Click \"Create variants\", or clear the size/colour values");
+      return;
+    }
+    const variantBody = draftToPayload(variantDraft, assignedProductId);
+    if ("error" in variantBody) {
+      toast.error(variantBody.error);
       return;
     }
 
@@ -236,11 +260,15 @@ const AddNewProductPage = () => {
         brand: product.manufacturer.trim(),
         // "Out of Stock" always means zero units
         stock: product.inStock === 0 ? 0 : units === "" ? undefined : Number(units),
+        ...taxPayload(taxInfo),
+        ...(variantBody.variants.length ? variantBody : {}),
       };
 
       const res = await itemsApi.createItem(itemsPayload);
 
       toast.success(`Product ${assignedProductId} published.`);
+      const saved = await itemsApi.getItemById(assignedProductId).catch(() => null);
+      if (saved && !taxWasKept(saved, taxInfo)) toast.error(TAX_NOT_SAVED, { duration: 8000 });
       router.push("/admin/products");
     } catch (error: any) {
       console.error("Error creating product via POST /items:", error);
@@ -673,6 +701,19 @@ const AddNewProductPage = () => {
                 </div>
               </div>
             </div>
+
+            <TaxFields
+              value={taxInfo}
+              price={Number(product.price) || 0}
+              onChange={setTaxInfo}
+            />
+
+            <VariantsEditor
+              draft={variantDraft}
+              onChange={setVariantDraft}
+              price={String(product.price ?? "")}
+              originalPrice={String(product.compareAtPrice ?? "")}
+            />
           </div>
 
           {/* ───────────────────────────────────────────────────────────── */}

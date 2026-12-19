@@ -13,6 +13,7 @@ import apiClient from "@/lib/api";
 import { syncZohoOrders, getStoredZohoOrganizationId } from "@/lib/zohoApi";
 import { toast } from "react-hot-toast";
 import DynamicDataTable, { ColumnDef } from "./DynamicDataTable";
+import OrdersReportDialog from "./OrdersReportDialog";
 import { FaBagShopping } from "react-icons/fa6";
 import {
   FiCheckCircle,
@@ -27,6 +28,7 @@ import {
   FiInbox,
   FiFilter,
   FiChevronDown,
+  FiDownload,
 } from "react-icons/fi";
 
 export interface OrderItemRecord {
@@ -58,6 +60,7 @@ export default function AdminOrders() {
   const [viewSize, setViewSize] = useState<string>("10");
   const [viewIndex, setViewIndex] = useState<string>("0");
   const [totalCount, setTotalCount] = useState<number>(0);
+  const [reportOpen, setReportOpen] = useState<boolean>(false);
 
   // Load orders using /orders?input= (Operation Input Parameters in JSON)
   const loadOrders = useCallback(
@@ -293,7 +296,7 @@ export default function AdminOrders() {
       ),
     },
     {
-      header: "Fulfillment Status",
+      header: "Order Status",
       align: "left",
       render: (order) => getStatusBadge(order?.status || order?.statusId),
     },
@@ -370,6 +373,15 @@ export default function AdminOrders() {
         <div className="flex items-center gap-3">
           <button
             type="button"
+            onClick={() => setReportOpen(true)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl border border-[#E5E8EF] bg-white text-[#111B3C] hover:border-[#111B3C] transition-all shadow-2xs cursor-pointer"
+            title="Download orders with customer details"
+          >
+            <FiDownload className="text-sm" />
+            <span>Download Report</span>
+          </button>
+          <button
+            type="button"
             onClick={handleOrderSync}
             disabled={isSyncing}
             className="inline-flex items-center justify-center font-bold rounded-xl bg-[#FF6B35] hover:bg-[#E85A26] text-white transition-colors shadow-xs cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 text-white text-xs font-bold rounded-xl transition-all shadow-subtle active:scale-95 disabled:opacity-50 cursor-pointer"
@@ -380,6 +392,12 @@ export default function AdminOrders() {
           </button>
         </div>
       </div>
+
+      <OrdersReportDialog
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+        initialStatus={statusFilter}
+      />
 
       {/* ── SEARCH & FILTER CONTROLS ── */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-6">

@@ -1,5 +1,6 @@
 import config from "./config";
 import apiClient from "./api";
+import type { ProductOption, ProductVariant } from "./variants";
 
 export interface ZohoItem {
   productId: string;
@@ -31,10 +32,21 @@ export interface ItemDetails {
   originalPrice?: number;
   brand?: string;
   stock?: number;
+  /** Size/colour variants. Leave out to keep the saved set; empty arrays remove them. */
+  options?: ProductOption[];
+  variants?: ProductVariant[];
+  gstRate?: number;
+  hsnCode?: string;
+  /** This product's delivery charge; 0 is free delivery */
+  shippingFee?: number;
 }
 
-function itemDetails({ categoryId, imageUrl, originalPrice, brand, stock }: ItemDetails): ItemDetails {
+function itemDetails({ categoryId, imageUrl, originalPrice, brand, stock, options, variants, gstRate, hsnCode, shippingFee }: ItemDetails): ItemDetails {
   return {
+    ...(shippingFee !== undefined ? { shippingFee } : {}),
+    ...(gstRate !== undefined ? { gstRate } : {}),
+    ...(hsnCode !== undefined ? { hsnCode } : {}),
+    ...(variants ? { options: options || [], variants } : {}),
     ...(categoryId ? { categoryId } : {}),
     // A bare file name (upload not finished) is not a usable image address
     ...(imageUrl && /^(https?:\/\/|\/)/.test(imageUrl) ? { imageUrl } : {}),

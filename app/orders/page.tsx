@@ -8,6 +8,8 @@ import { FiPackage, FiCalendar, FiDollarSign, FiClock, FiShoppingBag, FiAlertCir
 import apiClient, { getAuthToken, handleUnauthorized } from "@/lib/api";
 import toast from "react-hot-toast";
 import { formatPrice } from "@/lib/money";
+import { formatAttributes } from "@/lib/variants";
+import TrackButton from "@/components/TrackButton";
 
 interface OrderItem {
   productId?: string;
@@ -15,6 +17,7 @@ interface OrderItem {
   price?: number;
   name?: string;
   itemDescription?: string;
+  attributes?: Record<string, string>;
 }
 
 interface OrderRecord {
@@ -180,6 +183,9 @@ const OrdersPage = () => {
                   <Link href={`/orders/details/${orderId}`} className="inline-block mt-3 text-xs font-bold text-[var(--text-primary)] underline">
                     View details
                   </Link>
+                  <span className="ml-3">
+                    <TrackButton order={order} />
+                  </span>
 
                   {/* Items summary */}
                   {items.length > 0 && (
@@ -195,6 +201,7 @@ const OrdersPage = () => {
                           >
                             <span className="font-medium text-[var(--text-primary)] line-clamp-1">
                               {item.name || item.itemDescription || `Item #${itemIdx + 1}`}
+                              {formatAttributes(item.attributes) && ` (${formatAttributes(item.attributes)})`}
                             </span>
                             <span className="text-[var(--text-secondary)] shrink-0 ml-2">Qty: {item.quantity || 1}</span>
                           </div>

@@ -9,6 +9,9 @@ export type ProductInCart = {
   amount: number;
   storeSlug?: string;
   sellerId?: string;
+  slug?: string;
+  attributes?: Record<string, string>;
+  parentProductId?: string;
 };
 
 export type State = {

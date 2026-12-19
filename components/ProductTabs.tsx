@@ -67,26 +67,6 @@ const ProductTabs = ({ product }: { product: any }) => {
           <div className="overflow-hidden rounded-lg border border-[var(--border-color)]">
             <table className="min-w-full divide-y divide-[var(--border-color)]">
               <tbody className="divide-y divide-[var(--border-color)] bg-[var(--bg-surface)] text-xs">
-                {product?.productId && (
-                  <tr className="hover:bg-[var(--bg-primary)] transition-colors">
-                    <td className="px-5 py-3 font-semibold text-[var(--text-secondary)] w-1/3">
-                      Product ID
-                    </td>
-                    <td className="px-5 py-3 font-medium text-[var(--text-primary)] font-mono">
-                      {product.productId}
-                    </td>
-                  </tr>
-                )}
-                {product?.sku && (
-                  <tr className="hover:bg-[var(--bg-primary)] transition-colors">
-                    <td className="px-5 py-3 font-semibold text-[var(--text-secondary)] w-1/3">
-                      SKU
-                    </td>
-                    <td className="px-5 py-3 font-medium text-[var(--text-primary)] font-mono">
-                      {product.sku}
-                    </td>
-                  </tr>
-                )}
                 {product?.manufacturer && (
                   <tr className="hover:bg-[var(--bg-primary)] transition-colors">
                     <td className="px-5 py-3 font-semibold text-[var(--text-secondary)] w-1/3">

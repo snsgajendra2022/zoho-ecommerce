@@ -33,6 +33,7 @@ import {
   FiMessageCircle,
 } from "react-icons/fi";
 import { buildWhatsappUrl, normalizeWhatsappNumber } from "@/lib/whatsapp";
+import GstinCard from "@/components/GstinCard";
 
 interface SellerApiData {
   name: string;
@@ -44,6 +45,7 @@ interface SellerApiData {
   productCount: number;
   whatsappNumber: string;
   whatsappMessage: string;
+  gstin: string;
 }
 
 export default function SellerProfilePage() {
@@ -66,6 +68,7 @@ export default function SellerProfilePage() {
   const [copiedUrl, setCopiedUrl] = useState<boolean>(false);
   const [whatsappNumber, setWhatsappNumber] = useState<string>("");
   const [whatsappMessage, setWhatsappMessage] = useState<string>("");
+  const [gstinInput, setGstinInput] = useState("");
 
   // Normalizes a string to a valid URL slug: lowercase, hyphen-separated, url-safe
   const normalizeSlug = (val: string): string => {
@@ -199,6 +202,7 @@ export default function SellerProfilePage() {
           partyId: seller.partyId || data.partyId || "",
           whatsappNumber: String(seller.whatsappNumber ?? data.whatsappNumber ?? ""),
           whatsappMessage: String(seller.whatsappMessage ?? data.whatsappMessage ?? ""),
+          gstin: String(seller.gstin ?? data.gstin ?? ""),
           productCount:
             typeof data.productCount === "number"
               ? data.productCount
@@ -212,6 +216,7 @@ export default function SellerProfilePage() {
         setStoreSlug(mapped.slug);
         setWhatsappNumber(mapped.whatsappNumber);
         setWhatsappMessage(mapped.whatsappMessage);
+        setGstinInput(mapped.gstin);
 
         // Keep session slug in sync with authoritative API data
         if (mapped.slug) {
@@ -272,6 +277,14 @@ export default function SellerProfilePage() {
     }
     const cleanWhatsappMessage = whatsappMessage.trim().slice(0, 300);
 
+    const gstin = gstinInput.trim().toUpperCase();
+    if (gstin && !/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z0-9]{3}$/.test(gstin)) {
+      toast.error("GSTIN should be 15 characters, e.g. 08ABCDE1234F1Z5.");
+      return;
+    }
+    // Sent only when changed, so other profile edits are never affected
+    const gstinChanged = !!initialData && gstin !== initialData.gstin;
+
     const currentSlug = initialData?.slug || cleanSlug;
     const partyId = initialData?.partyId;
 
@@ -280,6 +293,7 @@ export default function SellerProfilePage() {
       slug: cleanSlug,
       whatsappNumber: cleanWhatsapp,
       whatsappMessage: cleanWhatsappMessage,
+      ...(gstinChanged ? { gstin } : {}),
     };
 
     setIsSaving(true);
@@ -327,6 +341,20 @@ export default function SellerProfilePage() {
 
         // Refresh seller data from the API
         await fetchSellerDetails(returnedSlug);
+
+        if (gstinChanged) {
+          try {
+            const check = await fetch(`/rest/sellers/${encodeURIComponent(returnedSlug)}`).then((r) => r.json());
+            const kept = check?.data?.seller?.gstin ?? check?.data?.gstin;
+            if (String(kept ?? "") !== gstin) {
+              toast.error("The server does not save the GSTIN yet, so invoices will not show it.", {
+                duration: 8000,
+              });
+            }
+          } catch {
+            // Best effort only
+          }
+        }
 
         // The chat button reads the number back from the store, so confirm the backend kept it
         if (cleanWhatsapp) {
@@ -377,6 +405,7 @@ export default function SellerProfilePage() {
       setStoreSlug(initialData.slug);
       setWhatsappNumber(initialData.whatsappNumber);
       setWhatsappMessage(initialData.whatsappMessage);
+      setGstinInput(initialData.gstin);
       toast.success("Form reset to saved values");
     }
   };
@@ -407,7 +436,8 @@ export default function SellerProfilePage() {
     (storeName !== initialData.storeName ||
       storeSlug !== initialData.slug ||
       whatsappNumber !== initialData.whatsappNumber ||
-      whatsappMessage !== initialData.whatsappMessage);
+      whatsappMessage !== initialData.whatsappMessage ||
+      gstinInput !== initialData.gstin);
 
   const activeSlug = initialData?.slug || storeSlug || getSellerSlug();
 
@@ -680,6 +710,8 @@ export default function SellerProfilePage() {
                     )}
                   </div>
                 </div>
+
+                <GstinCard value={gstinInput} onChange={setGstinInput} disabled={isSaving} />
 
                 {/* Seller Account Information Card (Read-Only Fields) */}
                 <div className="bg-white rounded-2xl border border-[#E5E8EF] p-6 sm:p-8 shadow-xs">

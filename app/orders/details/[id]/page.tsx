@@ -6,6 +6,9 @@ import { useParams } from "next/navigation";
 import { FiArrowLeft, FiPrinter } from "react-icons/fi";
 import apiClient, { getAuthToken, handleUnauthorized } from "@/lib/api";
 import { formatPrice } from "@/lib/money";
+import { formatAttributes } from "@/lib/variants";
+import ChargeLines from "@/components/ChargeLines";
+import TrackButton from "@/components/TrackButton";
 
 export default function OrderDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -61,6 +64,8 @@ export default function OrderDetailsPage() {
           {order.status && <span className="self-start text-xs font-bold uppercase border border-[var(--border-color)] rounded-full px-3 py-1">{order.status}</span>}
         </div>
 
+        <TrackButton order={order} />
+
         <div>
           <h2 className="text-xs font-bold uppercase text-[var(--text-secondary)] mb-1">Deliver to</h2>
           <p className="font-semibold">{order.shipToName || order.customerName}</p>
@@ -80,7 +85,12 @@ export default function OrderDetailsPage() {
           <tbody>
             {(order.items || []).map((item: any, idx: number) => (
               <tr key={item.orderItemSeqId || idx} className="border-b border-[var(--border-color)]">
-                <td className="py-2">{item.name || item.productId}</td>
+                <td className="py-2">
+                  {item.name || item.productId}
+                  {formatAttributes(item.attributes) && (
+                    <span className="block text-[11px] opacity-70">{formatAttributes(item.attributes)}</span>
+                  )}
+                </td>
                 <td className="py-2 text-right">{item.quantity}</td>
                 <td className="py-2 text-right">{formatPrice(item.price)}</td>
                 <td className="py-2 text-right">{formatPrice(Number(item.price) * Number(item.quantity))}</td>
@@ -89,6 +99,7 @@ export default function OrderDetailsPage() {
           </tbody>
         </table>
 
+        <ChargeLines source={order} always />
         <p className="flex justify-between text-base font-black">
           <span>Total</span>
           <span>{formatPrice(order.total)}</span>

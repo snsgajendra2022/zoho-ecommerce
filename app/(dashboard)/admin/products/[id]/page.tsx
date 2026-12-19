@@ -11,6 +11,9 @@ import itemsApi from "@/lib/itemsApi";
 import { convertCategoryNameToURLFriendly as convertSlugToURLFriendly } from "@/utils/categoryFormating";
 import { sanitizeFormData } from "@/lib/form-sanitize";
 import toast from "react-hot-toast";
+import VariantsEditor from "@/components/VariantsEditor";
+import TaxFields, { EMPTY_TAX_FORM, TAX_NOT_SAVED, taxFormFromItem, taxPayload, taxWasKept } from "@/components/TaxFields";
+import { EMPTY_VARIANT_DRAFT, draftFromItem, draftToPayload, type VariantDraft } from "@/lib/variantDraft";
 import {
   FiArrowLeft,
   FiBox,
@@ -69,6 +72,12 @@ const DashboardProductDetails = ({ params }: DashboardProductDetailsProps) => {
   });
 
   const [units, setUnits] = useState("");
+  const [taxInfo, setTaxInfo] = useState(EMPTY_TAX_FORM);
+  const [variantDraft, setVariantDraft] = useState<VariantDraft>(EMPTY_VARIANT_DRAFT);
+  // Variants are only sent when changed, so an ordinary edit never touches the saved set
+  const [savedRows, setSavedRows] = useState(EMPTY_VARIANT_DRAFT.rows);
+  const [variantsUnknown, setVariantsUnknown] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
   const [merchants, setMerchants] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -114,8 +123,14 @@ const DashboardProductDetails = ({ params }: DashboardProductDetailsProps) => {
               setImagePreview(item.imageUrl || item.mainImage || item.image);
             }
             setUnits(item.stock !== undefined ? String(item.stock) : "");
+            setTaxInfo(taxFormFromItem(item));
+            const loaded = draftFromItem(item.options, Array.isArray(item.variants) ? item.variants : []);
+            setVariantDraft(loaded);
+            setSavedRows(loaded.rows);
+            setVariantsUnknown(!Array.isArray(item.variants));
           }
         }
+        setLoadFailed(!(itemRes.status === "fulfilled" && itemRes.value?.name));
 
         if (catRes.status === "fulfilled" && catRes.value.ok) {
           const data = await catRes.value.json().catch(() => null);
@@ -203,6 +218,19 @@ const DashboardProductDetails = ({ params }: DashboardProductDetailsProps) => {
       return;
     }
 
+    if (taxInfo.chargeDelivery && !(Number(taxInfo.shippingFee) > 0)) {
+      toast.error("Enter the delivery charge, or choose free delivery");
+      return;
+    }
+    const variantsChanged = variantDraft.rows !== savedRows;
+    const variantBody = variantsChanged
+      ? draftToPayload(variantDraft, String(product.productId || id))
+      : null;
+    if (variantBody && "error" in variantBody) {
+      toast.error(variantBody.error);
+      return;
+    }
+
     setIsUpdating(true);
 
     try {
@@ -221,9 +249,19 @@ const DashboardProductDetails = ({ params }: DashboardProductDetailsProps) => {
         brand: product.manufacturer.trim(),
         // "Out of Stock" always means zero units
         stock: product.inStock === 0 ? 0 : units === "" ? undefined : Number(units),
+        ...taxPayload(taxInfo),
+        ...(variantBody || {}),
       });
+      if (variantBody) {
+        // Keep the new ids, so saving again updates these variants instead of adding more
+        const saved = draftFromItem(variantBody.options, variantBody.variants);
+        setVariantDraft(saved);
+        setSavedRows(saved.rows);
+      }
 
       toast.success("Product updated.");
+      const saved = await itemsApi.getItemById(updatePid).catch(() => null);
+      if (saved && !taxWasKept(saved, taxInfo)) toast.error(TAX_NOT_SAVED, { duration: 8000 });
     } catch (error: any) {
       console.error("Error updating product via PUT /items:", error);
       toast.error(error?.message || "Could not update the product.");
@@ -266,6 +304,20 @@ const DashboardProductDetails = ({ params }: DashboardProductDetailsProps) => {
             <p className="text-xs font-semibold text-[#737B8C]">Loading product details...</p>
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (loadFailed) {
+    // Saving a blank form would wipe the product, so offer a retry instead
+    return (
+      <div className="bg-[#F6F8FC] min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center">
+        <p className="text-sm font-bold text-[#111B3C]">The product details could not be loaded.</p>
+        <button type="button" onClick={() => window.location.reload()}
+          className="px-5 py-2.5 text-xs font-bold rounded-xl bg-[#FF6B35] text-white">
+          Try again
+        </button>
+        <Link href="/admin/products" className="text-xs font-bold text-[#737B8C]">Back to products</Link>
       </div>
     );
   }
@@ -680,6 +732,24 @@ const DashboardProductDetails = ({ params }: DashboardProductDetailsProps) => {
                 />
               </div>
             </div>
+
+            <TaxFields
+              value={taxInfo}
+              price={Number(product.price) || 0}
+              onChange={setTaxInfo}
+            />
+
+            <VariantsEditor
+              draft={variantDraft}
+              onChange={setVariantDraft}
+              price={String(product.price ?? "")}
+              originalPrice={String(product.compareAtPrice ?? "")}
+              notice={
+                variantsUnknown
+                  ? "Saved variants could not be loaded. Creating variants here will replace any that already exist."
+                  : undefined
+              }
+            />
           </div>
 
           {/* RIGHT 1 COL */}

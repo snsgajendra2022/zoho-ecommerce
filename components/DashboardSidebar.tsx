@@ -66,20 +66,20 @@ const navSections: NavSection[] = [
   {
     title: "Categories",
     items: [
-      { href: "/admin/categories", label: "All Categories", icon: MdCategory, exact: true },
+      { href: "/admin/categories", label: "Categories", icon: MdCategory, exact: true },
     ],
   },
   {
     title: "Products",
     items: [
-      { href: "/admin/products", label: "All Products", icon: FaBox, exact: true },
+      { href: "/admin/products", label: "Products", icon: FaBox, exact: true },
       ...(FEATURES.bulkUpload ? [{ href: "/admin/bulk-upload", label: "Bulk Upload", icon: FiUploadCloud }] : []),
     ],
   },
   {
     title: "Collections",
     items: [
-      { href: "/admin/collections", label: "All Collections", icon: FiLayers, exact: true },
+      { href: "/admin/collections", label: "Collections", icon: FiLayers, exact: true },
       { href: "/admin/collections/new", label: "Add Collection", icon: FaPlus },
     ],
   },

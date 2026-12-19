@@ -13,6 +13,8 @@ import { FiLock, FiAlertCircle, FiLoader, FiPackage } from "react-icons/fi";
 import QuantityInputCart from "@/components/QuantityInputCart";
 import { sanitize } from "@/lib/sanitize";
 import cartApi from "@/lib/cartApi";
+import { formatAttributes } from "@/lib/variants";
+import { readCharges } from "@/lib/charges";
 import { handleUnauthorized } from "@/lib/api";
 import { useStore } from "@/context/StoreContext";
 import { buildCheckoutUrl, buildStoreUrl, buildCartUrl } from "@/lib/storeUrl";
@@ -42,6 +44,16 @@ export const CartModule = () => {
 
   const displayedProducts = activeStoreSlug ? getStoreProducts(activeStoreSlug) : products;
   const displayedTotal = activeStoreSlug ? getStoreTotal(activeStoreSlug) : total;
+  // Delivery, GST and the total come from the server's cart, which is what gets charged
+  const [serverCart, setServerCart] = useState<any>(null);
+  const charges = readCharges(serverCart);
+  const payable =
+    charges.shipping !== undefined && Number(serverCart?.total) > 0 ? Number(serverCart.total) : displayedTotal;
+  useEffect(() => {
+    const onCart = (e: Event) => setServerCart((e as CustomEvent).detail || null);
+    window.addEventListener("cart:server", onCart);
+    return () => window.removeEventListener("cart:server", onCart);
+  }, []);
 
   const fetchServerCart = useCallback(async () => {
     const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
@@ -69,6 +81,7 @@ export const CartModule = () => {
         return;
       }
 
+      setServerCart(res.cart);
       const items = res.cart?.items;
       if (!items || !Array.isArray(items) || items.length === 0) {
         if (activeStoreSlug) {
@@ -146,6 +159,7 @@ export const CartModule = () => {
       );
 
       if (res.ok) {
+        setServerCart(res.cart);
         removeFromCart(id, targetSlug);
         calculateTotals(targetSlug);
         toast.success("Product removed from the cart");
@@ -260,9 +274,12 @@ export const CartModule = () => {
           <ul role="list" className="divide-y divide-[var(--border-color)]">
             {displayedProducts.map((product) => {
               const itemStore = (product as any).storeSlug || activeStoreSlug;
-              const itemHref = itemStore && itemStore !== "default"
-                ? `/${itemStore}/product/${(product as any).slug || product.id}`
-                : `/product/${(product as any).slug || product.id}`;
+              // A variant has no page of its own; without its parent's address, go to the store
+              const itemPrefix = itemStore && itemStore !== "default" ? `/${itemStore}` : "";
+              const itemHref = product.slug || !product.attributes
+                ? `${itemPrefix}/product/${product.slug || product.id}`
+                : itemPrefix || "/";
+              const variantLabel = formatAttributes(product.attributes);
 
               return (
                 <li key={product.id} className="p-6 flex flex-col sm:flex-row items-start sm:items-center gap-6">
@@ -294,6 +311,9 @@ export const CartModule = () => {
                             {sanitize(product.title)}
                           </Link>
                         </h3>
+                        {variantLabel && (
+                          <p className="text-xs font-medium text-[var(--text-secondary)] mt-0.5">{variantLabel}</p>
+                        )}
                         <p className="text-lg font-bold text-[var(--text-primary)] mt-1">
                           ₹{Number(product.price || 0).toLocaleString()}
                         </p>
@@ -340,13 +360,22 @@ export const CartModule = () => {
             <dt>Subtotal</dt>
             <dd className="font-semibold text-[var(--text-primary)]">₹{Number(displayedTotal).toLocaleString()}</dd>
           </div>
-          <div className="text-xs text-[var(--text-secondary)] bg-[var(--bg-primary)] p-3 rounded-lg border border-[var(--border-color)]">
-            Shipping and applicable taxes will be calculated at checkout based on your destination address.
+          <div className="flex items-center justify-between text-[var(--text-secondary)]">
+            <dt>Delivery</dt>
+            <dd className="font-semibold text-[var(--text-primary)]">
+              {charges.shipping ? `₹${charges.shipping.toLocaleString()}` : "Free"}
+            </dd>
+          </div>
+          <div className="flex items-center justify-between text-[var(--text-secondary)]">
+            <dt>GST</dt>
+            <dd className="font-semibold text-[var(--text-primary)]">
+              {charges.tax ? `₹${charges.tax.toLocaleString()} (included)` : "Included in price"}
+            </dd>
           </div>
           <div className="flex items-center justify-between border-t border-[var(--border-color)] pt-4 text-base">
             <dt className="font-bold text-[var(--text-primary)]">Total</dt>
             <dd className="font-extrabold text-xl text-[var(--text-primary)]">
-              ₹{Number(displayedTotal).toLocaleString()}
+              ₹{Number(payable).toLocaleString()}
             </dd>
           </div>
         </dl>
