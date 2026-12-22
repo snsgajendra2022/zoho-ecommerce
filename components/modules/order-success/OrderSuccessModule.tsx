@@ -1,5 +1,7 @@
 "use client";
 import { formatPrice } from "@/lib/money";
+import { formatAttributes } from "@/lib/variants";
+import ChargeLines from "@/components/ChargeLines";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -141,7 +143,9 @@ export const OrderSuccessModule = ({
                   <div key={idx} className="py-2.5 flex items-center justify-between text-xs">
                     <div>
                       <p className="font-semibold text-[var(--text-primary)]">{item.name || item.productId}</p>
-                      <p className="text-[var(--text-secondary)] text-[11px]">Qty: {item.quantity}</p>
+                      <p className="text-[var(--text-secondary)] text-[11px]">
+                        {[formatAttributes((item as any).attributes), `Qty: ${item.quantity}`].filter(Boolean).join(" · ")}
+                      </p>
                     </div>
                     <span className="font-mono font-bold text-[var(--text-primary)]">
                       {formatPrice(Number(item.price) * Number(item.quantity))}
@@ -150,6 +154,8 @@ export const OrderSuccessModule = ({
                 ))}
               </div>
             )}
+
+            <ChargeLines source={orderDetails} always />
 
             {/* Total */}
             <div className="pt-3 border-t border-[var(--border-color)] flex items-center justify-between text-sm font-bold text-[var(--text-primary)]">

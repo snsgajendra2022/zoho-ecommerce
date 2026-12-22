@@ -61,7 +61,10 @@ const QuantityInputCart = ({ product }: { product: ProductInCart }) => {
         targetStoreSlug
       );
 
-      if (!res.ok) {
+      if (res.ok) {
+        // Lets the cart page show the server's new delivery, GST and total
+        window.dispatchEvent(new CustomEvent("cart:server", { detail: res.cart }));
+      } else {
         // Rollback on failure
         setQuantityCount(previousQty);
         updateCartAmount(product.id, previousQty, targetStoreSlug);

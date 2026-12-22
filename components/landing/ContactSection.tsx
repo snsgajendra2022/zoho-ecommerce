@@ -1,13 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-  FiArrowRight,
   FiMail,
-  FiPhone,
-  FiMapPin,
   FiSend,
   FiCheckCircle,
 } from "react-icons/fi";
@@ -139,36 +135,12 @@ export default function ContactSection() {
 
             <p className="text-base sm:text-lg text-white/70 max-w-xl mx-auto lg:mx-0 leading-relaxed font-normal">
               Bring your storefronts, products, orders and inventory together with one intelligent commerce platform.
-              Start with a 14-day free trial or talk with an enterprise architect.
+              Tell us about your stores and our team will get in touch.
             </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
-              <Link
-                href="/admin/register"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 text-sm sm:text-base font-bold text-white bg-[#FF6B35] hover:bg-[#E85E22] rounded-xl shadow-lg transition-all hover:scale-102"
-              >
-                <span>Get Started Free</span>
-                <FiArrowRight className="w-4 h-4" />
-              </Link>
-
-              <a
-                href="#contact-form"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm sm:text-base font-bold text-white bg-white/10 hover:bg-white/15 border border-white/20 rounded-xl transition-all"
-              >
-                <span>Contact Sales</span>
-                <FiMail className="w-4 h-4" />
-              </a>
-            </div>
 
             <div className="pt-6 border-t border-white/10 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs text-white/60">
               <span className="flex items-center gap-1.5">
-                <FiPhone className="text-[#FF6B35]" /> +1 (800) 555-ZOHO
-              </span>
-              <span className="flex items-center gap-1.5">
                 <FiMail className="text-[#7957FF]" /> enterprise@zoho-ecommerce.io
-              </span>
-              <span className="flex items-center gap-1.5">
-                <FiMapPin className="text-emerald-400" /> Global Data Centers
               </span>
             </div>
           </motion.div>

@@ -14,17 +14,11 @@ import {
 } from "@/lib/storefrontApi";
 import { buildStoreUrl, buildCategoryUrl, isReservedSlug } from "@/lib/storeUrl";
 import { StoreProvider } from "@/context/StoreContext";
-import {
-  StockAvailabillity,
-  UrgencyText,
-  ProductTabs,
-  SingleProductDynamicFields,
-  SingleProductGallery,
-  ProductItem,
-} from "@/components";
+import { ProductTabs, ProductItem } from "@/components";
+import ProductPurchaseSection from "@/components/ProductPurchaseSection";
 import { sanitize } from "@/lib/sanitize";
 import { FaStore } from "react-icons/fa6";
-import { FiShield, FiTruck, FiRefreshCcw, FiChevronRight, FiInbox } from "react-icons/fi";
+import { FiChevronRight, FiInbox } from "react-icons/fi";
 
 interface StoreProductPageProps {
   params: Promise<{ storeSlug: string; productSlug: string }>;
@@ -198,46 +192,7 @@ export default async function StoreProductPage({ params }: StoreProductPageProps
 
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 w-full">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-color)] p-6 sm:p-8 shadow-xs">
-            {/* Images */}
-            <SingleProductGallery images={images} mainImage={product.mainImage} title={product.title} />
-
-            {/* Details */}
-            <div className="flex flex-col gap-5">
-              <div>
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-[var(--text-primary)] tracking-tight font-display">
-                  {sanitize(product.title)}
-                </h1>
-                <p className="text-xs font-mono text-[var(--text-secondary)] mt-1">SKU: {product.sku || product.id}</p>
-              </div>
-
-              <div className="text-2xl sm:text-3xl font-black text-[var(--text-primary)] font-display">
-                ₹{Number(product.price || 0).toLocaleString()}
-              </div>
-
-              <StockAvailabillity inStock={product.inStock ? 1 : 0} />
-              {Number((product as any).stock) > 0 && Number((product as any).stock) <= 5 && (
-                <UrgencyText stock={Number((product as any).stock)} />
-              )}
-
-              <div className="py-4 border-y border-[var(--border-color)]">
-                <SingleProductDynamicFields product={product as any} storeSlug={verifiedSlug} />
-              </div>
-
-              <div className="grid grid-cols-3 gap-3 pt-2">
-                <div className="p-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] text-center shadow-2xs">
-                  <FiTruck className="mx-auto text-base text-[var(--text-primary)] mb-1" />
-                  <span className="text-[11px] font-bold text-[var(--text-primary)] block">Direct Shipping</span>
-                </div>
-                <div className="p-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] text-center shadow-2xs">
-                  <FiShield className="mx-auto text-base text-[var(--text-primary)] mb-1" />
-                  <span className="text-[11px] font-bold text-[var(--text-primary)] block">Verified Store</span>
-                </div>
-                <div className="p-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] text-center shadow-2xs">
-                  <FiRefreshCcw className="mx-auto text-base text-[var(--text-primary)] mb-1" />
-                  <span className="text-[11px] font-bold text-[var(--text-primary)] block">Protected Return</span>
-                </div>
-              </div>
-            </div>
+            <ProductPurchaseSection product={product as any} images={images} storeSlug={verifiedSlug} />
           </div>
 
           {/* Product Tabs */}

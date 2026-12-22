@@ -29,7 +29,7 @@ export default function HowItWorksSection() {
       iconBg: "bg-[#7957FF]",
       iconColor: "text-white",
       title: "Manage Everything Centrally",
-      desc: "Monitor incoming orders, track warehouse inventory, analyze merchant velocity, and export fiscal CSV reports.",
+      desc: "Monitor incoming orders, track warehouse inventory, compare seller sales, and export fiscal CSV reports.",
     },
   ];
 

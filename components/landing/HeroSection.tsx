@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { FiArrowRight, FiCheck, FiSliders, FiCheckCircle, FiTrendingUp } from "react-icons/fi";
+import { FiArrowRight, FiCheck, FiSliders } from "react-icons/fi";
 import { motion } from "framer-motion";
 import { fadeInUp, fadeIn } from "./animations";
 
@@ -31,7 +31,7 @@ export default function HeroSection() {
               <span>Next-Gen Multi-Commerce SaaS</span>
               <span className="text-[#737B8C]">•</span>
               <span className="text-[#7957FF] flex items-center gap-1">
-                Powered by Zoho <FiArrowRight className="w-3 h-3" />
+                Works with Zoho
               </span>
             </motion.div>
 
@@ -78,18 +78,6 @@ export default function HeroSection() {
               <span className="flex items-center gap-1.5">
                 <FiCheck className="text-[#10B981] w-4 h-4" /> Instant Setup
               </span>
-              <span className="text-[#E5E8EF]">•</span>
-              <span className="flex items-center gap-1.5">
-                <FiCheck className="text-[#10B981] w-4 h-4" /> Official Zoho APIs
-              </span>
-              <span className="text-[#E5E8EF]">•</span>
-              <span className="flex items-center gap-1.5">
-                <FiCheck className="text-[#10B981] w-4 h-4" /> 99.9% Sync Uptime
-              </span>
-              <span className="text-[#E5E8EF]">•</span>
-              <span className="flex items-center gap-1.5">
-                <FiCheck className="text-[#10B981] w-4 h-4" /> Enterprise Ready
-              </span>
             </div>
           </motion.div>
 
@@ -126,7 +114,7 @@ export default function HeroSection() {
                 <div className="grid grid-cols-3 gap-3 mb-4">
                   <div className="bg-[#F6F8FC] rounded-xl p-3 border border-[#E5E8EF]">
                     <span className="text-[10px] text-[#737B8C] font-semibold block">Today Revenue</span>
-                    <span className="text-base sm:text-lg font-black text-[#111B3C] font-display">$84,290</span>
+                    <span className="text-base sm:text-lg font-black text-[#111B3C] font-display">₹84,290</span>
                     <span className="text-[10px] text-emerald-600 font-bold block mt-0.5">+18.4% vs yday</span>
                   </div>
                   <div className="bg-[#F6F8FC] rounded-xl p-3 border border-[#E5E8EF]">
@@ -144,7 +132,7 @@ export default function HeroSection() {
                 {/* Realistic Mini Queue */}
                 <div className="bg-white rounded-xl border border-[#E5E8EF] p-3 mb-3">
                   <div className="flex items-center justify-between text-xs font-bold text-[#111B3C] mb-2">
-                    <span>Order Fulfillment Velocity</span>
+                    <span>Recent Orders</span>
                     <span className="text-[10px] text-[#7957FF] font-mono">Real-Time Queue</span>
                   </div>
 
@@ -197,36 +185,6 @@ export default function HeroSection() {
                 </div>
               </div>
 
-              {/* Gentle 2D Floating Notification Chips (Low displacement ±4px) */}
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.35 }}
-                className="hidden sm:flex items-center gap-3 p-3 bg-white rounded-xl border border-[#E5E8EF] shadow-md absolute -top-5 -right-5 z-20 saas-flicker-card saas-flicker-border-purple delay-stagger-2"
-              >
-                <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-                  <FiCheckCircle className="text-base" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-[#111B3C]">Zoho Inventory Synced</p>
-                  <p className="text-[10px] text-[#737B8C]">1,420 items verified in 0.4s</p>
-                </div>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.45 }}
-                className="hidden sm:flex items-center gap-3 p-3 bg-white rounded-xl border border-[#E5E8EF] shadow-md absolute -bottom-5 -left-5 z-20 saas-flicker-card saas-flicker-border-orange delay-stagger-4"
-              >
-                <div className="w-8 h-8 rounded-lg bg-[#FF6B35]/10 text-[#FF6B35] flex items-center justify-center font-bold">
-                  <FiTrendingUp className="text-base" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-[#111B3C]">Store Growth +28.4%</p>
-                  <p className="text-[10px] text-[#737B8C]">4 new storefronts launched</p>
-                </div>
-              </motion.div>
             </div>
           </motion.div>
         </div>

@@ -4,6 +4,10 @@ import { formatPrice } from "@/lib/money";
 import { DashboardSidebar } from "@/components";
 import apiClient from "@/lib/api";
 import { apiError } from "@/lib/apiError";
+import { formatAttributes } from "@/lib/variants";
+import TrackingCard from "@/components/TrackingCard";
+import ChargeLines from "@/components/ChargeLines";
+import { EMPTY_TRACKING, readTracking, safeTrackingUrl, type Tracking } from "@/lib/tracking";
 import { isValidEmailAddressFormat, isValidNameOrLastname } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
@@ -62,6 +66,8 @@ interface OrderData {
 
 const AdminSingleOrder = () => {
   const [orderProducts, setOrderProducts] = useState<OrderProduct[]>([]);
+  const [tracking, setTracking] = useState<Tracking>(EMPTY_TRACKING);
+  const [charges, setCharges] = useState<any>(null);
   const [order, setOrder] = useState<OrderData>({
     id: "",
     adress: "",
@@ -99,6 +105,7 @@ const AdminSingleOrder = () => {
             const [firstName = "", ...restName] = fullName.split(" ");
             const lastName = raw.lastname || raw.lastName || restName.join(" ") || "";
 
+            setTracking(readTracking(raw));
             setOrder({
               id: rawId,
               name: raw.firstName || firstName || "Customer",
@@ -118,6 +125,8 @@ const AdminSingleOrder = () => {
               dateTime: raw.dateTime || raw.orderDate || raw.entryDate || new Date().toISOString(),
             });
 
+            setCharges(raw);
+
             // Extract items if directly included in order details response
             const items = raw.products || raw.orderItems || raw.items || [];
             if (Array.isArray(items) && items.length > 0) {
@@ -130,6 +139,7 @@ const AdminSingleOrder = () => {
                   product: {
                     id: String(it.productId || it.item_id || it.product?.id || ""),
                     slug: it.product?.slug || it.slug || String(it.productId || idx),
+                    variant: formatAttributes(it.attributes),
                     title:
                       it.name ||
                       it.itemDescription ||
@@ -183,6 +193,32 @@ const AdminSingleOrder = () => {
       fetchOrderProducts();
     }
   }, [params?.id]);
+
+  // Courier details are saved on their own, and only when a link is given
+  const saveTracking = async () => {
+    const trackingUrl = safeTrackingUrl(tracking.trackingUrl);
+    if (!trackingUrl) {
+      toast.error("Enter the full tracking link, starting with https://");
+      return;
+    }
+    setIsUpdating(true);
+    try {
+      const orderId = order?.id || params?.id;
+      const response = await apiClient.put(`/orders/${orderId}`, { status: current, ...tracking, trackingUrl });
+      if (!response.ok) {
+        toast.error(await apiError(response, "Could not save the tracking link"));
+        return;
+      }
+      // Read it back: the customer only gets the button if the server kept the link
+      const check = await apiClient.get(`/orders/${orderId}`);
+      const data = await check.json().catch(() => null);
+      const kept = readTracking(data?.data?.order || data?.data || data).trackingUrl;
+      if (kept) toast.success("Tracking link saved. The customer can now track the order.");
+      else toast.error("The server does not save tracking links yet, so the customer will not see it.", { duration: 8000 });
+    } finally {
+      setIsUpdating(false);
+    }
+  };
 
   const updateOrder = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -543,8 +579,13 @@ const AdminSingleOrder = () => {
                     {formatPrice(order?.total)}
                   </span>
                 </div>
+                <ChargeLines source={charges} always />
               </div>
             </div>
+
+            {["shipped", "delivered"].includes(current) && (
+              <TrackingCard value={tracking} onChange={setTracking} onSave={saveTracking} saving={isUpdating} />
+            )}
 
             {/* Order Items List */}
             <div className="bg-white rounded-2xl border border-[#E5E8EF] p-6 shadow-2xs space-y-3">
@@ -588,6 +629,9 @@ const AdminSingleOrder = () => {
                         <p className="text-xs font-bold text-[#111B3C] truncate">
                           {op.product?.title || "Product Item"}
                         </p>
+                        {(op.product as any)?.variant && (
+                          <p className="text-[11px] font-semibold text-[#111B3C]">{(op.product as any).variant}</p>
+                        )}
                         <p className="text-[11px] text-[#737B8C]">
                           Qty: {op.quantity} • {formatPrice(op.product?.price)}
                         </p>

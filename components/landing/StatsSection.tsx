@@ -2,33 +2,116 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
+import apiClient from "@/lib/api";
 import { fadeInUp, defaultViewport } from "./animations";
+
+interface StatItemData {
+  key: string;
+  value: number;
+  label?: string;
+  title?: string;
+}
+
+interface NormalizedStats {
+  totalStoresLaunched: StatItemData;
+  productsManaged: StatItemData;
+  activeSellers: StatItemData;
+  successfulOrders: StatItemData;
+}
 
 function useCounter(end: number, duration = 1600, start = false) {
   const [count, setCount] = useState(0);
+  const [done, setDone] = useState(false);
+
   useEffect(() => {
     if (!start) return;
+    setDone(false);
+    let rafId = 0;
     let startTime: number | null = null;
     const step = (timestamp: number) => {
       if (!startTime) startTime = timestamp;
       const progress = Math.min((timestamp - startTime) / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
       setCount(Math.floor(eased * end));
-      if (progress < 1) requestAnimationFrame(step);
+      if (progress < 1) {
+        rafId = requestAnimationFrame(step);
+      } else {
+        setCount(end);
+        setDone(true);
+      }
     };
-    requestAnimationFrame(step);
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
   }, [end, duration, start]);
-  return count;
+
+  return { count, done };
+}
+
+function extractStat(
+  payload: any,
+  key: string,
+  fallbackTitle: string
+): StatItemData {
+  const arrItem = Array.isArray(payload?.stats)
+    ? payload.stats.find((s: any) => s?.key === key)
+    : null;
+
+  const rawVal = arrItem?.value ?? payload?.[key];
+  const value = typeof rawVal === "number" ? rawVal : Number(rawVal ?? 0);
+
+  return {
+    key,
+    value: Number.isFinite(value) ? value : 0,
+    label: arrItem?.label || payload?.[`${key}Label`] || undefined,
+    title: arrItem?.title || payload?.[`${key}Title`] || fallbackTitle,
+  };
 }
 
 export default function StatsSection() {
   const [inView, setInView] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const [data, setData] = useState<NormalizedStats | null>(null);
 
-  const totalStores = useCounter(1250, 1600, inView);
-  const productsManaged = useCounter(86400, 1800, inView);
-  const activeSellers = useCounter(420, 1500, inView);
-  const successfulOrders = useCounter(154000, 2000, inView);
+  useEffect(() => {
+    let cancelled = false;
+    apiClient
+      .get("/stats", { redirectOn401: false, cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok || cancelled) return;
+        const json = await res.json().catch(() => null);
+        const payload = json?.data ?? json;
+        if (!payload || cancelled) return;
+
+        setData({
+          totalStoresLaunched: extractStat(payload, "totalStoresLaunched", "Total Stores Launched"),
+          productsManaged: extractStat(payload, "productsManaged", "Products Managed"),
+          activeSellers: extractStat(payload, "activeSellers", "Active Sellers"),
+          successfulOrders: extractStat(payload, "successfulOrders", "Successful Orders"),
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setData(null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const start = inView && data !== null;
+  const totalStores = useCounter(data?.totalStoresLaunched.value ?? 0, 1600, start);
+  const productsManaged = useCounter(data?.productsManaged.value ?? 0, 1800, start);
+  const activeSellers = useCounter(data?.activeSellers.value ?? 0, 1500, start);
+  const successfulOrders = useCounter(data?.successfulOrders.value ?? 0, 2000, start);
+
+  const formatStatValue = (
+    counter: { count: number; done: boolean },
+    item?: StatItemData
+  ) => {
+    if (!data || !item) return "—";
+    if (counter.done && item.label) return item.label;
+    return counter.count.toLocaleString("en-US");
+  };
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -44,10 +127,26 @@ export default function StatsSection() {
   }, []);
 
   const stats = [
-    { value: totalStores.toLocaleString() + "+", label: "Total Stores Launched", color: "text-white" },
-    { value: productsManaged.toLocaleString() + "+", label: "Products Managed", color: "text-[#FF6B35]" },
-    { value: activeSellers.toLocaleString() + "+", label: "Active Sellers", color: "text-[#7957FF]" },
-    { value: successfulOrders.toLocaleString() + "+", label: "Successful Orders", color: "text-emerald-400" },
+    {
+      value: formatStatValue(totalStores, data?.totalStoresLaunched),
+      label: data?.totalStoresLaunched.title || "Total Stores Launched",
+      color: "text-white",
+    },
+    {
+      value: formatStatValue(productsManaged, data?.productsManaged),
+      label: data?.productsManaged.title || "Products Managed",
+      color: "text-[#FF6B35]",
+    },
+    {
+      value: formatStatValue(activeSellers, data?.activeSellers),
+      label: data?.activeSellers.title || "Active Sellers",
+      color: "text-[#7957FF]",
+    },
+    {
+      value: formatStatValue(successfulOrders, data?.successfulOrders),
+      label: data?.successfulOrders.title || "Successful Orders",
+      color: "text-emerald-400",
+    },
   ];
 
   return (
@@ -83,4 +182,3 @@ export default function StatsSection() {
     </section>
   );
 }
-

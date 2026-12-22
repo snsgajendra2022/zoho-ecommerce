@@ -136,13 +136,20 @@ const LoginForm = () => {
               sessionStorage.removeItem("pending_buy_now");
               if (["BUY_NOW", "ADD_TO_CART"].includes(pending?.type) && pending?.productId) {
                 const slug = pending.storeSlug !== "default" ? pending.storeSlug : undefined;
-                await cartApi.updateCart({
+                const added = await cartApi.updateCart({
                   productId: pending.productId,
                   quantity: pending.quantity || 1,
                   price: pending.price,
                   name: pending.name,
                   storeSlug: slug,
                 }, slug);
+                if (!added.ok) {
+                  // e.g. a size still has to be chosen: send them to the product instead
+                  toast.error(added.error || "Could not add the product to your cart");
+                  const prefix = slug ? `/${slug}` : "";
+                  router.replace(pending.productSlug ? `${prefix}/product/${pending.productSlug}` : prefix || "/");
+                  return;
+                }
                 // Add to Cart returns to where the shopper was; Buy Now goes on to checkout
                 const dest =
                   pending.type === "ADD_TO_CART"

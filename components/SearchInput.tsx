@@ -41,7 +41,7 @@ const SearchInput = () => {
 
   return (
     <form className="flex w-full" onSubmit={searchProducts}>
-      <div className="relative flex-1 flex items-center">
+      <div className="relative flex-1 min-w-0 flex items-center">
         <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] text-sm pointer-events-none z-10" />
         <input
           type="text"
@@ -49,7 +49,7 @@ const SearchInput = () => {
           onChange={(e) => setSearchInput(e.target.value)}
           placeholder={placeholderText}
           id="header-search"
-          className="flex-1 h-10 pl-10 pr-3.5 border border-[var(--border-color)] border-r-0 rounded-l-xl bg-[var(--bg-primary)] text-[var(--text-primary)] placeholder-[var(--text-muted)] text-xs focus:outline-none focus:border-[var(--btn-primary)] focus:bg-[var(--bg-surface)] transition-all shadow-2xs"
+          className="flex-1 min-w-0 h-10 pl-10 pr-3.5 border border-[var(--border-color)] border-r-0 rounded-l-xl bg-[var(--bg-primary)] text-[var(--text-primary)] placeholder-[var(--text-muted)] text-xs focus:outline-none focus:border-[var(--btn-primary)] focus:bg-[var(--bg-surface)] transition-all shadow-2xs"
         />
         <button
           type="submit"

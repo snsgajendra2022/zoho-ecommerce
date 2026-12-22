@@ -6,6 +6,8 @@ import { FiArrowLeft, FiPrinter } from "react-icons/fi";
 import apiClient from "@/lib/api";
 import { apiError } from "@/lib/apiError";
 import { formatPrice } from "@/lib/money";
+import { formatAttributes } from "@/lib/variants";
+import ChargeLines from "@/components/ChargeLines";
 
 /** Plain text for a party or address object, whatever fields the backend filled. */
 function lines(value: any): string[] {
@@ -26,9 +28,16 @@ export default function InvoicePage() {
   useEffect(() => {
     (async () => {
       const seller = new URLSearchParams(window.location.search).get("as") === "seller";
-      const res = await apiClient.get(`/orders/${encodeURIComponent(id)}/invoice`, {
+      // A request cut short by a page refresh comes back as 503; try again a couple of times
+      let res = await apiClient.get(`/orders/${encodeURIComponent(id)}/invoice`, {
         authType: seller ? "seller" : "customer",
       });
+      for (let retry = 0; retry < 2 && res.status === 503; retry++) {
+        await new Promise((r) => setTimeout(r, 1500));
+        res = await apiClient.get(`/orders/${encodeURIComponent(id)}/invoice`, {
+          authType: seller ? "seller" : "customer",
+        });
+      }
       if (!res.ok) {
         setMessage(await apiError(res, "This invoice could not be loaded."));
         return;
@@ -87,7 +96,10 @@ export default function InvoicePage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {party("Seller", invoice.seller)}
+          <div>
+            {party("Seller", invoice.seller)}
+            {invoice.seller?.gstin && <p className="text-xs">GSTIN: {invoice.seller.gstin}</p>}
+          </div>
           {party("Customer", invoice.customer)}
           {party("Ship to", invoice.shippingAddress)}
         </div>
@@ -104,7 +116,17 @@ export default function InvoicePage() {
           <tbody>
             {(invoice.items || []).map((item: any, idx: number) => (
               <tr key={item.orderItemSeqId || idx} className="border-b border-gray-200">
-                <td className="py-2">{item.name || item.productId}</td>
+                <td className="py-2">
+                  {item.name || item.productId}
+                  {(item.hsnCode || item.gstRate != null) && (
+                    <span className="block text-[11px] opacity-70">
+                      {[item.hsnCode && `HSN ${item.hsnCode}`, item.gstRate != null && `GST ${item.gstRate}%`].filter(Boolean).join(" · ")}
+                    </span>
+                  )}
+                  {formatAttributes(item.attributes) && (
+                    <span className="block text-[11px] opacity-70">{formatAttributes(item.attributes)}</span>
+                  )}
+                </td>
                 <td className="py-2 text-right">{item.quantity}</td>
                 <td className="py-2 text-right">{formatPrice(item.price ?? item.unitPrice)}</td>
                 <td className="py-2 text-right">{formatPrice(item.lineTotal)}</td>
@@ -115,6 +137,7 @@ export default function InvoicePage() {
 
         <div className="ml-auto w-56 space-y-1">
           <p className="flex justify-between"><span>Subtotal</span><span>{formatPrice(invoice.subtotal)}</span></p>
+          <ChargeLines source={invoice} always />
           <p className="flex justify-between text-base font-black"><span>Total</span><span>{formatPrice(invoice.total)}</span></p>
         </div>
       </div>

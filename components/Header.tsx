@@ -344,7 +344,7 @@ const Header = () => {
           {headerStyle === "minimal-floating" && (
             <div className="max-w-[1680px] 2xl:max-w-[1760px] mx-auto px-4 sm:px-8 lg:px-12 w-full py-3">
               <div
-                className="flex items-center justify-between gap-4 px-6 py-3 border shadow-xs transition-all"
+                className="flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-3 border shadow-xs transition-all"
                 style={{
                   backgroundColor: activeTheme.colors.card,
                   borderColor: activeTheme.colors.border,
@@ -352,9 +352,9 @@ const Header = () => {
                 }}
               >
                 {/* Brand Logo */}
-                <Link href={homeHref} className="flex-shrink-0 flex items-center gap-2.5 group">
+                <Link href={homeHref} className="min-w-0 flex items-center gap-2 sm:gap-2.5 group">
                   {storeSlug && storeName ? (
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
                       <div
                         className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm font-display flex-shrink-0"
                         style={{
@@ -364,10 +364,11 @@ const Header = () => {
                       >
                         {storeName.charAt(0).toUpperCase()}
                       </div>
-                      <div className="flex flex-col">
+                      <div className="flex flex-col min-w-0">
                         <span
-                          className="text-base sm:text-lg font-black tracking-tight font-display leading-tight"
+                          className="text-[13px] sm:text-lg font-black tracking-tight font-display leading-tight line-clamp-2 sm:line-clamp-1 break-words"
                           style={{ color: activeTheme.colors.text }}
+                          title={storeName}
                         >
                           {storeName}
                         </span>
@@ -387,14 +388,14 @@ const Header = () => {
                 </Link>
 
                 {/* Inline Categories */}
-                <nav className="hidden lg:flex items-center gap-1">
+                <nav className="hidden xl:flex items-center gap-1 flex-shrink-0">
                   {categoriesToDisplay.slice(0, 5).map((cat) => {
                     const isActive = pathname === cat.href;
                     return (
                       <Link
                         key={cat.href}
                         href={cat.href}
-                        className="px-3 py-1 text-xs font-semibold rounded-lg transition-colors"
+                        className="px-3 py-1 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap"
                         style={{
                           backgroundColor: isActive ? activeTheme.colors.button : "transparent",
                           color: isActive ? activeTheme.colors.buttonText : activeTheme.colors.subtext,
@@ -407,18 +408,18 @@ const Header = () => {
                 </nav>
 
                 {/* Compact Search Bar */}
-                <div className="hidden sm:block flex-1 max-w-xs mx-4">
+                <div className="hidden md:block flex-1 min-w-0 max-w-xs mx-2 lg:mx-4">
                   <SearchInput />
                 </div>
 
                 {/* Action Icons: Wishlist, Cart & Account */}
-                <div className="flex items-center gap-2 sm:gap-3" style={{ color: activeTheme.colors.text }}>
+                <div className="flex items-center gap-0.5 sm:gap-3 flex-shrink-0 ml-auto" style={{ color: activeTheme.colors.text }}>
                   <HeartElement wishQuantity={wishQuantity} />
                   <CartElement />
                   <HeaderUserMenu />
 
                   <button
-                    className="lg:hidden p-1.5 rounded-lg text-lg"
+                    className="xl:hidden p-1.5 rounded-lg text-xl"
                     onClick={() => setMobileOpen((v) => !v)}
                     aria-label="Toggle menu"
                     style={{ color: activeTheme.colors.text }}
@@ -426,6 +427,11 @@ const Header = () => {
                     {mobileOpen ? <FiX /> : <FiMenu />}
                   </button>
                 </div>
+              </div>
+
+              {/* Search gets its own row on phones */}
+              <div className="md:hidden pt-2">
+                <SearchInput />
               </div>
             </div>
           )}
@@ -491,7 +497,7 @@ const Header = () => {
           {/* ── Mobile Menu Dropdown (All Variants) ── */}
           {mobileOpen && (
             <div
-              className="lg:hidden border-t shadow-dropdown animate-fade-in max-h-[calc(100vh-80px)] overflow-y-auto"
+              className={`${headerStyle === "minimal-floating" ? "xl:hidden" : "lg:hidden"} border-t shadow-dropdown animate-fade-in max-h-[calc(100vh-80px)] overflow-y-auto`}
               style={{
                 backgroundColor: activeTheme.colors.card,
                 borderColor: activeTheme.colors.border,
