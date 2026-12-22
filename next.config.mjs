@@ -30,10 +30,14 @@ const nextConfig = {
       "lucide-react",
     ],
   },
+  allowedDevOrigins: ["0.0.0.0","192.168.1.230", "127.0.0.1", "localhost"],
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "placehold.co", port: "" },
       { protocol: "https", hostname: "192.168.1.42", port: "8443" },
+      { protocol: "https", hostname: "127.0.0.1", port: "8443" },
+      { protocol: "https", hostname: "localhost", port: "8443" },
+      { protocol: "https", hostname: "192.168.1.230", port: "8443" },
       { protocol: "https", hostname: "**.zoho.com" },
       { protocol: "https", hostname: "**.amazonaws.com" },
       { protocol: "https", hostname: "images.unsplash.com" },
