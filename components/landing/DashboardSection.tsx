@@ -40,14 +40,13 @@ export default function DashboardSection() {
         >
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E5E8EF] text-xs font-bold text-[#111B3C] shadow-2xs">
             <MdOutlineDashboard className="text-[#FF6B35]" />
-            <span>Real-Time Operator Interface</span>
+            <span>Dashboard Preview</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#111B3C] tracking-tight">
-            The Centralized Control Cockpit
+            One Dashboard for All Your Stores
           </h2>
           <p className="text-base text-[#737B8C] leading-relaxed">
-            Switch through live interactive tabs to experience the exact administrative interfaces used to
-            govern multi-store catalogs, track fulfillment, and analyze revenue velocity.
+            Switch between the tabs to see how you manage products, orders and sales across stores.
           </p>
         </motion.div>
 
@@ -102,7 +101,7 @@ export default function DashboardSection() {
               <div className="h-4 w-px bg-[#E5E8EF] mx-1" />
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#737B8C] block">
-                  Administrator Cockpit
+                  Admin Dashboard
                 </span>
                 <h3 className="text-lg sm:text-xl font-bold text-[#111B3C]">
                   Zoho Multi-Commerce Hub
@@ -134,7 +133,7 @@ export default function DashboardSection() {
                   <div className="p-4 rounded-2xl bg-[#F6F8FC] border border-[#E5E8EF] saas-flicker-card saas-flicker-border-orange delay-stagger-1">
                     <span className="text-[11px] text-[#737B8C] font-semibold block">Total Sales</span>
                     <span className="text-2xl font-black text-[#111B3C] font-display block mt-1">
-                      $142,500
+                      ₹1,42,500
                     </span>
                     <span className="text-[10px] text-emerald-600 font-bold block mt-1">
                       +14.2% vs last month
@@ -177,7 +176,7 @@ export default function DashboardSection() {
                   <div className="flex items-center justify-between mb-4 text-xs font-bold text-[#111B3C]">
                     <span className="flex items-center gap-2">
                       <FiBarChart2 className="text-[#FF6B35]" />
-                      30-Day Cross-Store Revenue Velocity
+                      30-Day Sales Across Stores
                     </span>
                     <span className="text-[10px] text-[#737B8C] font-mono bg-[#F6F8FC] px-2 py-0.5 rounded border border-[#E5E8EF]">
                       Zoho Analytics Live API
@@ -186,7 +185,7 @@ export default function DashboardSection() {
 
                   <div className="h-36 w-full flex items-end gap-2 pt-4 px-2">
                     {revenueBars.map((val, i) => (
-                      <div key={i} className="flex-1 flex flex-col items-center gap-1 group relative">
+                      <div key={i} className="flex-1 h-full flex flex-col justify-end items-center gap-1 group relative">
                         <motion.div
                           initial={{ height: 0 }}
                           animate={{ height: `${(val / 140) * 100}%` }}
@@ -194,7 +193,7 @@ export default function DashboardSection() {
                           className="w-full rounded-t bg-[#FF6B35] group-hover:bg-[#111B3C] transition-colors"
                         />
                         <div className="opacity-0 group-hover:opacity-100 absolute -top-7 bg-[#111B3C] text-white text-[9px] font-bold px-1.5 py-0.5 rounded pointer-events-none transition-opacity whitespace-nowrap">
-                          ${val}k
+                          ₹{val}k
                         </div>
                       </div>
                     ))}
@@ -239,7 +238,7 @@ export default function DashboardSection() {
                       Apex Pro 8K Mechanical Keyboard
                     </div>
                     <span className="col-span-3 text-[#737B8C] font-mono">APX-8K-01 • Gaming</span>
-                    <span className="col-span-2 font-bold text-[#111B3C]">$189.00</span>
+                    <span className="col-span-2 font-bold text-[#111B3C]">₹15,900</span>
                     <div className="col-span-2 text-right">
                       <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         124 in stock
@@ -267,7 +266,7 @@ export default function DashboardSection() {
                       Nordic Solid Oak Dining Armchair
                     </div>
                     <span className="col-span-3 text-[#737B8C] font-mono">VAN-CH-04 • Furniture</span>
-                    <span className="col-span-2 font-bold text-[#111B3C]">$240.00</span>
+                    <span className="col-span-2 font-bold text-[#111B3C]">₹19,900</span>
                     <div className="col-span-2 text-right">
                       <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                         12 low stock
@@ -319,7 +318,7 @@ export default function DashboardSection() {
                     <span className="col-span-2 font-mono font-bold text-[#FF6B35]">#ORD-9023</span>
                     <span className="col-span-3 font-semibold text-[#111B3C]">Sarah Jenkins</span>
                     <span className="col-span-3 text-[#737B8C]">Apex Peripherals</span>
-                    <span className="col-span-2 font-bold text-[#111B3C]">$189.00</span>
+                    <span className="col-span-2 font-bold text-[#111B3C]">₹15,900</span>
                     <div className="col-span-2 text-right">
                       <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">
                         Dispatched
@@ -331,7 +330,7 @@ export default function DashboardSection() {
                     <span className="col-span-2 font-mono font-bold text-[#FF6B35]">#ORD-9022</span>
                     <span className="col-span-3 font-semibold text-[#111B3C]">Liam O&apos;Connor</span>
                     <span className="col-span-3 text-[#737B8C]">Vanguard Living</span>
-                    <span className="col-span-2 font-bold text-[#111B3C]">$480.00</span>
+                    <span className="col-span-2 font-bold text-[#111B3C]">₹39,800</span>
                     <div className="col-span-2 text-right">
                       <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
                         Processing

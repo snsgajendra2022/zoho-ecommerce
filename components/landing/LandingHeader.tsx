@@ -10,7 +10,6 @@ export default function LandingHeader() {
 
   const navLinks = [
     { label: "Overview", href: "#hero" },
-    { label: "Zoho Ecosystem", href: "#zoho-commerce" },
     { label: "Features", href: "#features" },
     { label: "Dashboard", href: "#dashboard" },
     { label: "Pricing", href: "#pricing" },

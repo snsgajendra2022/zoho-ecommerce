@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiChevronDown, FiHelpCircle } from "react-icons/fi";
-import TestimonialsSection from "./TestimonialsSection";
 import { fadeInUp, defaultViewport, accordionVariants } from "./animations";
 
 interface FAQItem {
@@ -52,25 +51,14 @@ export default function FAQSection() {
   return (
     <section id="faq" className="py-24 lg:py-32 bg-[#F6F8FC] border-b border-[#E5E8EF]">
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
-          {/* Left Column: Testimonials & Trust */}
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={defaultViewport}
-            variants={fadeInUp}
-            className="lg:col-span-5"
-          >
-            <TestimonialsSection />
-          </motion.div>
-
+        <div className="max-w-3xl mx-auto">
           {/* Right Column: FAQ Accordion */}
           <motion.div
             initial="hidden"
             whileInView="visible"
             viewport={defaultViewport}
             variants={fadeInUp}
-            className="lg:col-span-7 space-y-4"
+            className="space-y-4"
           >
             <div className="flex items-center gap-2 mb-2">
               <span className="w-8 h-8 rounded-lg bg-white border border-[#E5E8EF] flex items-center justify-center text-[#7957FF] text-sm">

@@ -27,7 +27,7 @@ const OM = dynamic(
 
 export default function AssistantClient() {
   return (
-    <div className="whatsapp-ai-host">
+    <div className="whatsapp-ai-host min-h-[70vh]">
       <OM />
     </div>
   );
