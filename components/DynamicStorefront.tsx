@@ -11,6 +11,7 @@ import {
 import apiClient from "@/lib/api";
 import itemsApi, { ZohoItem } from "@/lib/itemsApi";
 import cartApi from "@/lib/cartApi";
+import { formatPrice } from "@/lib/money";
 import { useProductStore } from "@/app/_zustand/store";
 import {
   FiArrowRight,
@@ -233,7 +234,7 @@ export default function DynamicStorefront() {
       title: "MacBook Pro 16\" M3 Max",
       subtitle: "Aerospace-grade computing power with 36GB unified memory and Liquid Retina XDR display.",
       image: "/macbook pro 16.png",
-      price: "$3,499",
+      price: "₹3,499",
       link: "/product/macbook-pro-16-m3-max",
     },
     {
@@ -241,7 +242,7 @@ export default function DynamicStorefront() {
       title: "Sony WH-1000XM5 ANC",
       subtitle: "Dual-engine active noise cancellation with 30-hour battery life and studio clarity.",
       image: "/sony wh-1000xm5.png",
-      price: "$399",
+      price: "₹399",
       link: "/product/sony-wh-1000xm5",
     },
     {
@@ -249,7 +250,7 @@ export default function DynamicStorefront() {
       title: "Apple iPhone 15 Pro Max",
       subtitle: "Custom titanium alloy frame with A17 Pro gaming chip and 5x optical telephoto lens.",
       image: "/iphone 15 pro max.png",
-      price: "$1,199",
+      price: "₹1,199",
       link: "/product/apple-iphone-15-pro-max",
     },
   ];
@@ -426,7 +427,7 @@ export default function DynamicStorefront() {
               <div className="flex items-center justify-between mt-8 pt-4 border-t" style={{ borderColor: activeTheme.colors.border }}>
                 <div>
                   <span className="text-xs block" style={{ color: activeTheme.colors.subtext }}>From</span>
-                  <span className="text-xl font-bold font-display" style={{ color: activeTheme.colors.text }}>$3,499</span>
+                  <span className="text-xl font-bold font-display" style={{ color: activeTheme.colors.text }}>₹3,499</span>
                 </div>
                 <Link
                   href="/product/macbook-pro-16-m3-max"
@@ -478,7 +479,7 @@ export default function DynamicStorefront() {
               <div className="flex items-center justify-between mt-8 pt-4 border-t" style={{ borderColor: activeTheme.colors.border }}>
                 <div>
                   <span className="text-xs block" style={{ color: activeTheme.colors.subtext }}>From</span>
-                  <span className="text-xl font-bold font-display" style={{ color: activeTheme.colors.text }}>$399</span>
+                  <span className="text-xl font-bold font-display" style={{ color: activeTheme.colors.text }}>₹399</span>
                 </div>
                 <Link
                   href="/product/sony-wh-1000xm5"
@@ -928,14 +929,14 @@ export default function DynamicStorefront() {
                           className="text-[10px] block line-through"
                           style={{ color: activeTheme.colors.subtext }}
                         >
-                          ${originalPrice.toLocaleString()}
+                          {formatPrice(originalPrice)}
                         </span>
                       ) : null}
                       <span
                         className="text-lg font-black font-display"
                         style={{ color: activeTheme.colors.text }}
                       >
-                        ${p.price.toLocaleString()}
+                        {formatPrice(p.price)}
                       </span>
                     </div>
 
@@ -989,7 +990,7 @@ export default function DynamicStorefront() {
                 Free Express Shipping
               </h4>
               <p className="text-xs mt-1" style={{ color: activeTheme.colors.subtext }}>
-                Complimentary 2-day delivery on all orders exceeding $50.
+                Complimentary 2-day delivery on all orders exceeding ₹50.
               </p>
             </div>
           </div>

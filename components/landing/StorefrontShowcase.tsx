@@ -49,9 +49,9 @@ const storesData: ShowcaseStore[] = [
     productsCount: 24,
     monthlyOrders: "1,420+",
     featuredProducts: [
-      { name: "Pro ANC Studio Headset", price: "$249.00", image: "/product1.webp" },
-      { name: "True Wireless Earbuds", price: "$129.00", image: "/product2.webp" },
-      { name: "Hi-Res Desktop DAC", price: "$189.00", image: "/product3.webp" },
+      { name: "Pro ANC Studio Headset", price: "₹249.00", image: "/product1.webp" },
+      { name: "True Wireless Earbuds", price: "₹129.00", image: "/product2.webp" },
+      { name: "Hi-Res Desktop DAC", price: "₹189.00", image: "/product3.webp" },
     ],
   },
   {
@@ -83,9 +83,9 @@ const storesData: ShowcaseStore[] = [
     productsCount: 38,
     monthlyOrders: "980+",
     featuredProducts: [
-      { name: "Solid Oak Dining Chair", price: "$280.00", image: "/product7.webp" },
-      { name: "Ceramic Minimalist Vase", price: "$65.00", image: "/product8.webp" },
-      { name: "Ambient Arc Table Lamp", price: "$145.00", image: "/product9.webp" },
+      { name: "Solid Oak Dining Chair", price: "₹280.00", image: "/product7.webp" },
+      { name: "Ceramic Minimalist Vase", price: "₹65.00", image: "/product8.webp" },
+      { name: "Ambient Arc Table Lamp", price: "₹145.00", image: "/product9.webp" },
     ],
   },
   {
@@ -100,9 +100,9 @@ const storesData: ShowcaseStore[] = [
     productsCount: 41,
     monthlyOrders: "3,150+",
     featuredProducts: [
-      { name: "Apex Pro 8K Magnetic Keyboard", price: "$199.00", image: "/product10.webp" },
-      { name: "Ultralight Wireless Mouse", price: "$89.00", image: "/product11.webp" },
-      { name: "Precision Glass Mousepad", price: "$59.00", image: "/product12.webp" },
+      { name: "Apex Pro 8K Magnetic Keyboard", price: "₹199.00", image: "/product10.webp" },
+      { name: "Ultralight Wireless Mouse", price: "₹89.00", image: "/product11.webp" },
+      { name: "Precision Glass Mousepad", price: "₹59.00", image: "/product12.webp" },
     ],
   },
 ];

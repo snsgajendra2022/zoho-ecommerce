@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { FiCpu, FiRefreshCw, FiDollarSign } from "react-icons/fi";
+import { FiCpu, FiRefreshCw } from "react-icons/fi";
+import { MdCurrencyRupee } from "react-icons/md";
 import { MdOutlineDashboard, MdStorefront } from "react-icons/md";
 import { motion } from "framer-motion";
 import { fadeInUp, defaultViewport } from "./animations";
@@ -146,7 +147,7 @@ export default function ZohoSection() {
 
                 <div className="p-3.5 rounded-xl border border-[#E5E8EF] bg-[#F6F8FC] saas-flicker-card saas-flicker-border-orange delay-stagger-3">
                   <div className="flex items-center gap-2 mb-1">
-                    <FiDollarSign className="text-emerald-600" />
+                    <MdCurrencyRupee className="text-emerald-600" />
                     <span className="text-xs font-bold text-[#111B3C]">Zoho Books</span>
                   </div>
                   <p className="text-[10px] text-[#737B8C]">Automated GST invoices & payments</p>

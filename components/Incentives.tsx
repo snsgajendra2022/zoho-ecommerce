@@ -11,7 +11,7 @@ const incentives = [
   {
     icon: FiTruck,
     name: "Free Express Shipping",
-    description: "Complimentary delivery on all orders over $50, delivered direct to your door within 2-3 business days.",
+    description: "Complimentary delivery on all orders over ₹50, delivered direct to your door within 2-3 business days.",
   },
   {
     icon: FiHeadphones,

@@ -16,6 +16,7 @@ import apiClient, {
   handleSellerUnauthorized,
 } from "@/lib/api";
 import { FaStore } from "react-icons/fa6";
+import { SellerProfileSkeleton } from "@/components/skeletons/DashboardSkeletons";
 import {
   FiGlobe,
   FiUser,
@@ -493,15 +494,7 @@ export default function SellerProfilePage() {
         </div>
 
         {/* Loading State */}
-        {isLoading && (
-          <div className="bg-white rounded-2xl border border-[#E5E8EF] p-12 text-center shadow-xs flex flex-col items-center justify-center min-h-[360px]">
-            <div className="w-10 h-10 border-3 border-[#E5E8EF] border-t-[#111B3C] rounded-full animate-spin mb-4" />
-            <h3 className="text-sm font-bold text-[#111B3C]">Loading seller information...</h3>
-            <p className="text-xs text-[#737B8C] mt-1">
-              Connecting to seller profile service and fetching account details
-            </p>
-          </div>
-        )}
+        {isLoading && !initialData && <SellerProfileSkeleton />}
 
         {/* Error State */}
         {!isLoading && fetchError && (
@@ -532,7 +525,7 @@ export default function SellerProfilePage() {
         )}
 
         {/* Main Content Form */}
-        {!isLoading && initialData && (
+        {initialData && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Left 2 Cols: The Settings Form */}
             <div className="lg:col-span-2 space-y-6">

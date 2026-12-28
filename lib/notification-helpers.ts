@@ -63,6 +63,8 @@ export const createOrderUpdateNotification = async (
   );
 };
 
+import { formatPrice } from './money';
+
 /**
  * Create payment status notification
  */
@@ -73,9 +75,9 @@ export const createPaymentNotification = async (
   orderId: string
 ) => {
   const statusMessages = {
-    'success': `Payment of $${amount.toFixed(2)} has been successfully processed.`,
-    'failed': `Payment of $${amount.toFixed(2)} has failed. Please try again.`,
-    'pending': `Payment of $${amount.toFixed(2)} is being processed.`
+    'success': `Payment of ${formatPrice(amount)} has been successfully processed.`,
+    'failed': `Payment of ${formatPrice(amount)} has failed. Please try again.`,
+    'pending': `Payment of ${formatPrice(amount)} is being processed.`
   };
 
   const priorities = {

@@ -10,6 +10,7 @@
 
 "use client";
 import React, { useState } from 'react'
+import { formatPrice } from '@/lib/money'
 
 interface RangeProps {
     min: number;
@@ -36,7 +37,7 @@ const Range = ({ min, max, priceValue, setInputCategory } : RangeProps) => {
           className="w-full accent-[#171717] cursor-pointer"
         />
         <div className="text-xs font-semibold text-[#171717]">
-          { `Max price: $${currentRangeValue}` }
+          { `Max price: ${formatPrice(currentRangeValue)}` }
         </div>
     </div>
   )

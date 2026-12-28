@@ -1,5 +1,6 @@
 "use client";
 import { formatPrice } from "@/lib/money";
+import { MdCurrencyRupee } from "react-icons/md";
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
@@ -18,7 +19,6 @@ import {
   FiArrowLeft,
   FiBox,
   FiCheck,
-  FiDollarSign,
   FiEye,
   FiImage,
   FiLayers,
@@ -57,7 +57,7 @@ const AddNewProductPage = () => {
   const [product, setProduct] = useState<ProductFormData>({
     productId: "",
     internalName: "",
-    currencyUomId: "USD",
+    currencyUomId: "INR",
     productTypeId: "FINISHED_GOOD",
     merchantId: "",
     title: "",
@@ -247,7 +247,7 @@ const AddNewProductPage = () => {
       // Body: { internalName, currencyUomId, productId, price, name, description, sku, productTypeId }
       const itemsPayload = {
         internalName: (product.internalName?.trim() || product.title.trim()),
-        currencyUomId: product.currencyUomId?.trim() || "USD",
+        currencyUomId: product.currencyUomId?.trim() || "INR",
         productId: assignedProductId,
         price: Number(product.price) || 0,
         name: product.title.trim(),
@@ -500,7 +500,7 @@ const AddNewProductPage = () => {
                     </label>
                     <input
                       type="text"
-                      placeholder="USD"
+                      placeholder="INR"
                       value={product.currencyUomId}
                       onChange={(e) =>
                         setProduct({ ...product, currencyUomId: e.target.value })
@@ -724,7 +724,7 @@ const AddNewProductPage = () => {
             <div className="bg-white rounded-2xl border border-[#E5E8EF] p-6 shadow-2xs">
               <div className="flex items-center gap-2 mb-4 pb-3 border-b border-[#F5F5F5]">
                 <span className="p-1.5 rounded-lg bg-[#F5F5F5] text-[#111B3C]">
-                  <FiDollarSign className="text-sm" />
+                  <MdCurrencyRupee className="text-sm" />
                 </span>
                 <h2 className="text-sm font-bold text-[#111B3C]">Pricing Structure</h2>
               </div>
@@ -732,11 +732,11 @@ const AddNewProductPage = () => {
               <div className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-[#111B3C] mb-1.5">
-                    Base Sale Price ($ USD) <span className="text-red-500">*</span>
+                    Base Sale Price (₹ INR) <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#737B8C]">
-                      $
+                      ₹
                     </span>
                     <input
                       type="number"
@@ -759,7 +759,7 @@ const AddNewProductPage = () => {
                   </label>
                   <div className="relative">
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#737B8C]">
-                      $
+                      ₹
                     </span>
                     <input
                       type="number"

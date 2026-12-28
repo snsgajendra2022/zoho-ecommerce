@@ -17,7 +17,6 @@ import { EMPTY_VARIANT_DRAFT, draftFromItem, draftToPayload, type VariantDraft }
 import {
   FiArrowLeft,
   FiBox,
-  FiDollarSign,
   FiImage,
   FiLayers,
   FiPackage,
@@ -27,6 +26,7 @@ import {
   FiInfo,
   FiExternalLink,
 } from "react-icons/fi";
+import { MdCurrencyRupee } from "react-icons/md";
 
 interface DashboardProductDetailsProps {
   params: Promise<{ id: string }>;
@@ -57,7 +57,7 @@ const DashboardProductDetails = ({ params }: DashboardProductDetailsProps) => {
   }>({
     productId: id,
     internalName: "",
-    currencyUomId: "USD",
+    currencyUomId: "INR",
     productTypeId: "FINISHED_GOOD",
     title: "",
     price: "",
@@ -105,7 +105,7 @@ const DashboardProductDetails = ({ params }: DashboardProductDetailsProps) => {
               id: String(item.productId || item.item_id || id),
               productId: String(item.productId || item.item_id || id),
               internalName: item.internalName || item.name || "",
-              currencyUomId: item.currencyUomId || "USD",
+              currencyUomId: item.currencyUomId || "INR",
               productTypeId: item.productTypeId || "FINISHED_GOOD",
               title: item.name || item.internalName || "",
               price: typeof item.price === "number" ? item.price : Number(item.rate || item.price || 0),
@@ -237,7 +237,7 @@ const DashboardProductDetails = ({ params }: DashboardProductDetailsProps) => {
       const updatePid = String(product.productId || id);
       await itemsApi.updateItem(updatePid, {
         internalName: product.internalName?.trim() || product.title.trim(),
-        currencyUomId: product.currencyUomId?.trim() || "USD",
+        currencyUomId: product.currencyUomId?.trim() || "INR",
         productId: updatePid,
         price: Number(product.price) || 0,
         name: product.title.trim(),
@@ -543,7 +543,7 @@ const DashboardProductDetails = ({ params }: DashboardProductDetailsProps) => {
                     </label>
                     <input
                       type="text"
-                      placeholder="USD"
+                      placeholder="INR"
                       value={product.currencyUomId}
                       onChange={(e) =>
                         setProduct({ ...product, currencyUomId: e.target.value })
@@ -758,7 +758,7 @@ const DashboardProductDetails = ({ params }: DashboardProductDetailsProps) => {
             <div className="bg-white rounded-2xl border border-[#E5E8EF] p-6 shadow-2xs">
               <div className="flex items-center gap-2 mb-4 pb-3 border-b border-[#F5F5F5]">
                 <span className="p-1.5 rounded-lg bg-[#F5F5F5] text-[#111B3C]">
-                  <FiDollarSign className="text-sm" />
+                  <MdCurrencyRupee className="text-sm" />
                 </span>
                 <h2 className="text-sm font-bold text-[#111B3C]">Pricing Structure</h2>
               </div>
@@ -766,11 +766,11 @@ const DashboardProductDetails = ({ params }: DashboardProductDetailsProps) => {
               <div className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-[#111B3C] mb-1.5">
-                    Sale Price ($ USD) <span className="text-red-500">*</span>
+                    Sale Price (₹ INR) <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#737B8C]">
-                      $
+                      ₹
                     </span>
                     <input
                       type="number"
@@ -792,7 +792,7 @@ const DashboardProductDetails = ({ params }: DashboardProductDetailsProps) => {
                   </label>
                   <div className="relative">
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#737B8C]">
-                      $
+                      ₹
                     </span>
                     <input
                       type="number"

@@ -9,6 +9,7 @@ import SingleProductGallery from "./SingleProductGallery";
 import StockAvailabillity from "./StockAvailabillity";
 import UrgencyText from "./UrgencyText";
 import SingleProductDynamicFields from "./SingleProductDynamicFields";
+import ProductRatingSummary from "./ProductRatingSummary";
 import { sanitize } from "@/lib/sanitize";
 import { deliveryText } from "@/lib/charges";
 import { getOptions, pickVariant, type ProductVariant } from "@/lib/variants";
@@ -70,6 +71,9 @@ export default function ProductPurchaseSection({
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-[var(--text-primary)] tracking-tight font-display">
             {sanitize(product.title)}
           </h1>
+          <div className="mt-2">
+            <ProductRatingSummary productId={String(product.parentProductId || product.productId || product.id || "")} />
+          </div>
         </div>
 
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">

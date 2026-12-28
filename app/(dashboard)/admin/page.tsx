@@ -6,7 +6,6 @@ import DashboardSidebar from "@/components/DashboardSidebar";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  FiDollarSign,
   FiUsers,
   FiShoppingBag,
   FiPackage,
@@ -21,11 +20,12 @@ import {
   FiRefreshCw,
   FiDownload,
 } from "react-icons/fi";
-import { MdOutlineDashboard, MdPalette, MdStorefront } from "react-icons/md";
+import { MdOutlineDashboard, MdPalette, MdStorefront, MdCurrencyRupee } from "react-icons/md";
 import toast from "react-hot-toast";
 import apiClient from "@/lib/api";
 import itemsApi from "@/lib/itemsApi";
 import { FEATURES } from "@/lib/features";
+import { DashboardSkeleton } from "@/components/skeletons/DashboardSkeletons";
 
 export default function AdminDashboardPage() {
   const [timeRange, setTimeRange] = useState<"7d" | "30d" | "90d" | "1y">("30d");
@@ -354,13 +354,17 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
+        {isLoadingData ? (
+          <DashboardSkeleton showUsers={FEATURES.users} />
+        ) : (
+          <>
         {/* ── 6 EXECUTIVE KPI STAT CARDS ── */}
         <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${FEATURES.users ? "xl:grid-cols-6" : "xl:grid-cols-5"} gap-4 mb-8`}>
           {/* Card 1: Total Revenue */}
           <div className="bg-white rounded-2xl border border-[#E5E8EF] shadow-xs     rounded-2xl p-5 border border-[#E5E8EF] shadow-xs hover:border-[#FF6B35]/40 transition-all duration-300">
             <div className="flex items-center justify-between mb-3">
               <span className="w-9 h-9 rounded-xl bg-[#FFF5F0] text-[#FF6B35] flex items-center justify-center text-sm border border-[#FF6B35]/20">
-                <FiDollarSign />
+                <MdCurrencyRupee />
               </span>
               <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
                 <FiArrowUpRight className="text-xs" /> {filteredOrders.length} order{filteredOrders.length === 1 ? "" : "s"}
@@ -897,6 +901,8 @@ export default function AdminDashboardPage() {
             </div>
           </div>
         </div>
+          </>
+        )}
 
       </div>
     </div>

@@ -85,7 +85,7 @@ const Hero = () => {
 
               <div className="absolute -bottom-3.5 left-1/2 -translate-x-1/2 bg-white border border-[#E5E5E5] text-[#171717] text-xs font-semibold px-4 py-1.5 rounded-full shadow-card whitespace-nowrap flex items-center gap-2">
                 <FiTruck className="text-[#171717] text-sm" />
-                <span>Free Express Shipping Over $50</span>
+                <span>Free Express Shipping Over ₹50</span>
               </div>
             </div>
           </div>

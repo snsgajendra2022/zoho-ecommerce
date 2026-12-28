@@ -34,11 +34,11 @@ const RangeWithLabels = () => {
         step="200"
       />
       <div className="w-full flex justify-between text-[11px] text-[#737373] px-1 font-medium">
-        <span>$0</span>
-        <span>$200</span>
-        <span>$400</span>
-        <span>$600</span>
-        <span>$1000</span>
+        <span>₹0</span>
+        <span>₹200</span>
+        <span>₹400</span>
+        <span>₹600</span>
+        <span>₹1,000</span>
       </div>
     </div>
   );

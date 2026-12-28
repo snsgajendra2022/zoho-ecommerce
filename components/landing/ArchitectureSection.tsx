@@ -216,7 +216,7 @@ export default function ArchitectureSection() {
                         SKU #{item}
                       </div>
                       <p className="font-bold text-[#111B3C] truncate">{activeStore.name} Product {item}</p>
-                      <p className="text-[10px] text-[#FF6B35] font-bold mt-0.5">$89.00</p>
+                      <p className="text-[10px] text-[#FF6B35] font-bold mt-0.5">₹89.00</p>
                     </div>
                   ))}
                 </div>

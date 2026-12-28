@@ -192,7 +192,7 @@ export const itemsApi = {
   async createItem(payload: CreateItemPayload): Promise<ApiResponse> {
     return requestItemsApi<ApiResponse>("/items", "POST", {
       internalName: payload.internalName || payload.name,
-      currencyUomId: payload.currencyUomId || "USD",
+      currencyUomId: payload.currencyUomId || "INR",
       productId: payload.productId,
       price: Number(payload.price) || 0,
       name: payload.name,
@@ -228,7 +228,7 @@ export const itemsApi = {
     const encoded = encodeURIComponent(productId);
     return requestItemsApi<ApiResponse>(`/items/${encoded}`, "PUT", {
       internalName: payload.internalName || payload.name,
-      currencyUomId: payload.currencyUomId || "USD",
+      currencyUomId: payload.currencyUomId || "INR",
       productId: payload.productId || productId,
       price: Number(payload.price) || 0,
       name: payload.name,

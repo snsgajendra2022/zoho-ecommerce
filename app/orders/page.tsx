@@ -1,10 +1,10 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import SectionTitle from "@/components/SectionTitle";
-import { FiPackage, FiCalendar, FiDollarSign, FiClock, FiShoppingBag, FiAlertCircle } from "react-icons/fi";
+import { FiPackage, FiClock, FiShoppingBag, FiAlertCircle, FiMessageSquare } from "react-icons/fi";
 import apiClient, { getAuthToken, handleUnauthorized } from "@/lib/api";
 import toast from "react-hot-toast";
 import { formatPrice } from "@/lib/money";
@@ -32,11 +32,16 @@ interface OrderRecord {
   orderItems?: OrderItem[];
   city?: string;
   country?: string;
+  canReview?: boolean;
 }
 
 const OrdersPage = () => {
   const { data: session, status: sessionStatus } = useSession();
   const router = useRouter();
+  const params = useParams<{ storeSlug?: string }>();
+  const storeSlug = params?.storeSlug ? String(params.storeSlug) : "";
+  const ordersPath = storeSlug ? `/${storeSlug}/orders` : "/orders";
+  const shopPath = storeSlug ? `/${storeSlug}` : "/shop";
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -49,7 +54,7 @@ const OrdersPage = () => {
 
     if (!isAuthenticated) {
       toast.error("Please sign in to view your orders");
-      router.replace("/login?redirect=/orders");
+      router.replace(`${storeSlug ? `/${storeSlug}/login` : "/login"}?redirect=${encodeURIComponent(ordersPath)}`);
       return;
     }
 
@@ -61,7 +66,7 @@ const OrdersPage = () => {
         const query = customerEmail ? `?email=${encodeURIComponent(customerEmail)}` : "";
         const res = await apiClient.get(`/orders${query}`);
         if (res.status === 401) {
-          handleUnauthorized("/orders");
+          handleUnauthorized(ordersPath);
           return;
         }
 
@@ -91,7 +96,7 @@ const OrdersPage = () => {
     };
 
     loadOrders();
-  }, [sessionStatus, router, session?.user?.email]);
+  }, [sessionStatus, router, session?.user?.email, storeSlug, ordersPath]);
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)]">
@@ -99,9 +104,25 @@ const OrdersPage = () => {
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full">
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center p-12 bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-color)] shadow-xs">
-            <div className="w-8 h-8 border-3 border-[var(--border-color)] border-t-[var(--btn-primary)] rounded-full animate-spin mb-3" />
-            <p className="text-xs text-[var(--text-secondary)]">Loading your order history...</p>
+          <div aria-busy="true" aria-label="Loading orders" className="space-y-4">
+            {[0, 1, 2].map((idx) => (
+              <div
+                key={idx}
+                className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-color)] p-5 sm:p-6 shadow-xs space-y-4 animate-pulse motion-reduce:animate-none"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border-color)]">
+                  <div className="space-y-2">
+                    <div className="h-4 w-44 rounded bg-[var(--border-color)]" />
+                    <div className="h-3 w-28 rounded bg-[var(--border-color)]" />
+                  </div>
+                  <div className="space-y-2">
+                    <div className="h-3 w-20 rounded bg-[var(--border-color)]" />
+                    <div className="h-5 w-24 rounded bg-[var(--border-color)]" />
+                  </div>
+                </div>
+                <div className="h-4 w-32 rounded bg-[var(--border-color)]" />
+              </div>
+            ))}
           </div>
         ) : errorMessage ? (
           <div className="p-6 bg-red-50 border border-red-200 rounded-2xl flex items-center justify-between gap-4">
@@ -127,7 +148,7 @@ const OrdersPage = () => {
               You haven&apos;t placed any orders yet. Explore our product catalog and start shopping!
             </p>
             <Link
-              href="/shop"
+              href={shopPath}
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-text)] text-xs font-bold rounded-xl transition-all shadow-2xs"
             >
               <FiShoppingBag className="w-4 h-4" />
@@ -140,7 +161,7 @@ const OrdersPage = () => {
               <h2 className="text-base font-bold text-[var(--text-primary)]">
                 Order History ({orders.length})
               </h2>
-              <Link href="/shop" className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-semibold underline">
+              <Link href={shopPath} className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-semibold underline">
                 Continue Shopping &rarr;
               </Link>
             </div>
@@ -180,12 +201,28 @@ const OrdersPage = () => {
                     </div>
                   </div>
 
-                  <Link href={`/orders/details/${orderId}`} className="inline-block mt-3 text-xs font-bold text-[var(--text-primary)] underline">
-                    View details
-                  </Link>
-                  <span className="ml-3">
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <Link
+                      href={storeSlug ? `/${storeSlug}/orders/details/${orderId}` : `/orders/details/${orderId}`}
+                      className="text-xs font-bold text-[var(--text-primary)] underline"
+                    >
+                      View details
+                    </Link>
                     <TrackButton order={order} />
-                  </span>
+                    {order.canReview === true && (
+                      <Link
+                        href={
+                          storeSlug
+                            ? `/${storeSlug}/orders/details/${orderId}#feedback`
+                            : `/orders/details/${orderId}#feedback`
+                        }
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--btn-primary)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-text)] text-xs font-bold transition-colors"
+                      >
+                        <FiMessageSquare className="w-3.5 h-3.5" />
+                        <span>Give Feedback</span>
+                      </Link>
+                    )}
+                  </div>
 
                   {/* Items summary */}
                   {items.length > 0 && (

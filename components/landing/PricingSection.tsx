@@ -63,7 +63,7 @@ export default function PricingSection() {
 
                   <div className="mb-6 pb-6 border-b border-[#E5E8EF]">
                     <span className="text-4xl font-black text-[#111B3C] font-display">
-                      $49
+                      ₹49
                     </span>
                     <span className="text-xs text-[#737B8C] font-semibold"> / month</span>
                   </div>
@@ -117,7 +117,7 @@ export default function PricingSection() {
 
                   <div className="mb-6 pb-6 border-b border-white/10">
                     <span className="text-4xl font-black text-white font-display">
-                      $129
+                      ₹129
                     </span>
                     <span className="text-xs text-white/70 font-semibold"> / month</span>
                   </div>

@@ -49,7 +49,7 @@ const defaultDriftItems: DriftTileItem[] = [
     bgColor: "#0F172A",
     textColor: "#FFFFFF",
     accentColor: "#38BDF8",
-    price: "$249.00",
+    price: "₹249.00",
     storeSlug: "sonicwave",
   },
   {
@@ -73,7 +73,7 @@ const defaultDriftItems: DriftTileItem[] = [
     bgColor: "#1E293B",
     textColor: "#FFFFFF",
     accentColor: "#34D399",
-    price: "$180.00",
+    price: "₹180.00",
     storeSlug: "vanguard",
   },
   {
@@ -85,7 +85,7 @@ const defaultDriftItems: DriftTileItem[] = [
     bgColor: "#18181B",
     textColor: "#FFFFFF",
     accentColor: "#FF6B35",
-    price: "$599.00",
+    price: "₹599.00",
     storeSlug: "apex",
   },
   {
@@ -97,7 +97,7 @@ const defaultDriftItems: DriftTileItem[] = [
     bgColor: "#064E3B",
     textColor: "#FFFFFF",
     accentColor: "#A7F3D0",
-    price: "$34.50",
+    price: "₹34.50",
     storeSlug: "terra",
   },
   {
@@ -109,7 +109,7 @@ const defaultDriftItems: DriftTileItem[] = [
     bgColor: "#451A03",
     textColor: "#FFFFFF",
     accentColor: "#FBBF24",
-    price: "$149.00",
+    price: "₹149.00",
     storeSlug: "milanowalk",
   },
   {
@@ -121,7 +121,7 @@ const defaultDriftItems: DriftTileItem[] = [
     bgColor: "#0B132B",
     textColor: "#FFFFFF",
     accentColor: "#7957FF",
-    price: "$1,250",
+    price: "₹1,250",
     storeSlug: "chronos",
   },
   {
@@ -133,7 +133,7 @@ const defaultDriftItems: DriftTileItem[] = [
     bgColor: "#4C0519",
     textColor: "#FFFFFF",
     accentColor: "#FDA4AF",
-    price: "$68.00",
+    price: "₹68.00",
     storeSlug: "aura",
   },
   {
@@ -145,7 +145,7 @@ const defaultDriftItems: DriftTileItem[] = [
     bgColor: "#1E1B4B",
     textColor: "#FFFFFF",
     accentColor: "#A78BFA",
-    price: "$189.00",
+    price: "₹189.00",
     storeSlug: "keycraft",
   },
   {
@@ -157,7 +157,7 @@ const defaultDriftItems: DriftTileItem[] = [
     bgColor: "#172554",
     textColor: "#FFFFFF",
     accentColor: "#60A5FA",
-    price: "$119.00",
+    price: "₹119.00",
     storeSlug: "nomadix",
   },
   {
@@ -169,7 +169,7 @@ const defaultDriftItems: DriftTileItem[] = [
     bgColor: "#1C1917",
     textColor: "#FFFFFF",
     accentColor: "#F59E0B",
-    price: "$89.99",
+    price: "₹89.99",
     storeSlug: "lumina",
   },
   {
@@ -181,7 +181,7 @@ const defaultDriftItems: DriftTileItem[] = [
     bgColor: "#292524",
     textColor: "#FFFFFF",
     accentColor: "#F97316",
-    price: "$22.00",
+    price: "₹22.00",
     storeSlug: "singleorigin",
   },
   {
@@ -193,7 +193,7 @@ const defaultDriftItems: DriftTileItem[] = [
     bgColor: "#0C4A6E",
     textColor: "#FFFFFF",
     accentColor: "#38BDF8",
-    price: "$899.00",
+    price: "₹899.00",
     storeSlug: "skyview",
   },
   {
@@ -205,7 +205,7 @@ const defaultDriftItems: DriftTileItem[] = [
     bgColor: "#111827",
     textColor: "#FFFFFF",
     accentColor: "#818CF8",
-    price: "$349.00",
+    price: "₹349.00",
     storeSlug: "acoustic",
   },
   {
@@ -217,7 +217,7 @@ const defaultDriftItems: DriftTileItem[] = [
     bgColor: "#312E81",
     textColor: "#FFFFFF",
     accentColor: "#C7D2FE",
-    price: "$45.00",
+    price: "₹45.00",
     storeSlug: "claykiln",
   },
 ];

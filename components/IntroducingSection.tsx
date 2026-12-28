@@ -11,7 +11,7 @@ const features = [
   {
     icon: FiTruck,
     title: "Free Express Shipping",
-    sub: "On orders over $50",
+    sub: "On orders over ₹50",
   },
   {
     icon: FiShield,

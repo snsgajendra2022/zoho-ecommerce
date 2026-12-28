@@ -9,41 +9,102 @@ import { formatPrice } from "@/lib/money";
 import { formatAttributes } from "@/lib/variants";
 import ChargeLines from "@/components/ChargeLines";
 import TrackButton from "@/components/TrackButton";
+import OrderFeedbackSection from "@/components/OrderFeedbackSection";
+
+function isDeliveredOrCompleted(status: unknown): boolean {
+  const s = String(status || "").trim().toUpperCase();
+  return (
+    s === "DELIVERED" ||
+    s === "COMPLETED" ||
+    s === "ORDER_COMPLETED" ||
+    s.includes("DELIVERED") ||
+    s.includes("COMPLETED")
+  );
+}
 
 export default function OrderDetailsPage() {
-  const { id } = useParams<{ id: string }>();
+  const params = useParams<{ id: string; storeSlug?: string }>();
+  const id = String(params?.id || "");
+  const storeSlug = params?.storeSlug ? String(params.storeSlug) : "";
+  const ordersHref = storeSlug ? `/${storeSlug}/orders` : "/orders";
+  const detailsPath = storeSlug ? `/${storeSlug}/orders/details/${id}` : `/orders/details/${id}`;
+
   const [order, setOrder] = useState<any>(null);
-  const [message, setMessage] = useState("Loading order...");
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (!getAuthToken()) {
-      handleUnauthorized(`/orders/details/${id}`);
+      handleUnauthorized(detailsPath);
       return;
     }
     (async () => {
-      const res = await apiClient.get(`/orders/${encodeURIComponent(id)}`);
-      const json = res.ok ? await res.json().catch(() => null) : null;
-      const data = json?.data?.order || json?.order;
-      if (data) setOrder(data);
-      else setMessage("This order could not be loaded.");
+      setIsLoading(true);
+      setMessage(null);
+      try {
+        const res = await apiClient.get(`/orders/${encodeURIComponent(id)}`, {
+          redirectOn401: false,
+        });
+        if (res.status === 401) {
+          handleUnauthorized(detailsPath);
+          return;
+        }
+        const json = res.ok ? await res.json().catch(() => null) : null;
+        const data = json?.data?.order || json?.order;
+        if (data) {
+          setOrder(data);
+        } else {
+          setMessage("This order could not be loaded.");
+        }
+      } catch {
+        setMessage("This order could not be loaded.");
+      } finally {
+        setIsLoading(false);
+      }
     })();
-  }, [id]);
+  }, [id, detailsPath]);
+
+  if (isLoading) {
+    return (
+      <main aria-busy="true" aria-label="Loading order details" className="max-w-3xl mx-auto px-4 sm:px-6 py-10 w-full space-y-6">
+        <div className="h-6 w-40 rounded bg-[var(--border-color)] animate-pulse motion-reduce:animate-none" />
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-2xl p-6 space-y-5 animate-pulse motion-reduce:animate-none">
+          <div className="flex justify-between">
+            <div className="h-6 w-44 rounded bg-[var(--border-color)]" />
+            <div className="h-6 w-24 rounded-full bg-[var(--border-color)]" />
+          </div>
+          <div className="space-y-2">
+            <div className="h-4 w-32 rounded bg-[var(--border-color)]" />
+            <div className="h-4 w-64 rounded bg-[var(--border-color)]" />
+          </div>
+          <div className="h-32 w-full rounded-xl bg-[var(--border-color)]" />
+        </div>
+      </main>
+    );
+  }
 
   if (!order) {
-    return <main className="max-w-3xl mx-auto px-4 py-16 text-center text-sm text-[var(--text-secondary)]">{message}</main>;
+    return (
+      <main className="max-w-3xl mx-auto px-4 py-16 text-center text-sm text-[var(--text-secondary)]">
+        {message || "This order could not be loaded."}
+      </main>
+    );
   }
 
   const address = [order.shipAddress1, order.shipAddress2, order.shipCity, order.shipPostalCode, order.shipCountry]
     .filter(Boolean)
     .join(", ");
 
+  const invoiceHref = storeSlug ? `/${storeSlug}/invoice/${order.orderId}` : `/invoice/${order.orderId}`;
+  const showFeedback = isDeliveredOrCompleted(order.status);
+
   return (
     <main className="max-w-3xl mx-auto px-4 sm:px-6 py-10 w-full">
       <div className="flex items-center justify-between gap-3 mb-5 print:hidden">
-        <Link href="/orders" className="flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)]">
+        <Link href={ordersHref} className="flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)]">
           <FiArrowLeft /> My Orders
         </Link>
-        <Link href={`/invoice/${order.orderId}`} className="ml-auto text-xs font-bold underline text-[var(--text-primary)]">
+        <Link href={invoiceHref} className="ml-auto text-xs font-bold underline text-[var(--text-primary)]">
           View invoice
         </Link>
         <button
@@ -105,6 +166,13 @@ export default function OrderDetailsPage() {
           <span>{formatPrice(order.total)}</span>
         </p>
       </div>
+
+      {showFeedback && (
+        <OrderFeedbackSection
+          orderId={String(order.orderId || id)}
+          redirectPath={detailsPath}
+        />
+      )}
     </main>
   );
 }

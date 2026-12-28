@@ -1,4 +1,5 @@
 import { formatPrice } from "@/lib/money";
+import ProductRatingSummary from "@/components/ProductRatingSummary";
 import {
   StockAvailabillity,
   UrgencyText,
@@ -168,29 +169,7 @@ const SingleProductPage = async ({ params }: SingleProductPageProps) => {
 
               {/* Rating */}
               <div className="flex items-center gap-2.5">
-                {typeof product?.rating === "number" && product.rating > 0 ? (
-                  <>
-                    <div className="flex items-center gap-0.5">
-                      {[...Array(5)].map((_, i) => (
-                        <FiStar
-                          key={i}
-                          className={`text-xs ${
-                            i < Math.round(product.rating)
-                              ? "fill-[var(--text-primary)] text-[var(--text-primary)]"
-                              : "text-[#E5E5E5]"
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <span className="text-xs font-bold text-[var(--text-primary)]">{Number(product.rating).toFixed(1)}</span>
-                    <span className="text-[#E5E5E5]">·</span>
-                    <span className="text-xs text-[var(--text-secondary)] font-medium">
-                      {product?.reviewsCount ? `${product.reviewsCount} verified ratings` : "Customer rating"}
-                    </span>
-                  </>
-                ) : (
-                  <span className="text-xs text-[var(--text-secondary)] font-medium">No reviews yet</span>
-                )}
+                <ProductRatingSummary productId={String(product?.productId || product?.id || "")} />
               </div>
 
               {/* Price Row */}

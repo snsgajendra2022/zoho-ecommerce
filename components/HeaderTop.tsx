@@ -118,7 +118,7 @@ const HeaderTop = () => {
                 style={{ color: activeTheme.colors.text }}
               >
                 <FiTruck className="text-sm flex-shrink-0" style={{ color: activeTheme.colors.text }} />
-                Free shipping on orders over <strong style={{ color: activeTheme.colors.text }}>$50</strong>
+                Free shipping on orders over <strong style={{ color: activeTheme.colors.text }}>₹50</strong>
               </span>
               <span
                 className="hidden md:flex items-center gap-1.5"

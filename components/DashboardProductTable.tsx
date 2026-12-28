@@ -48,7 +48,7 @@ export default function DashboardProductTable() {
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<UpdateItemPayload>({
     internalName: "",
-    currencyUomId: "USD",
+    currencyUomId: "INR",
     productId: "",
     price: 0,
     name: "",
@@ -81,7 +81,7 @@ export default function DashboardProductTable() {
           internalName: item.internalName || item.name || "",
           sku: item.sku || pid,
           price: priceVal,
-          currencyUomId: item.currencyUomId || "USD",
+          currencyUomId: item.currencyUomId || "INR",
           productTypeId: item.productTypeId || "FINISHED_GOOD",
           description: item.description || "",
           inStock: item.stock_on_hand !== undefined ? Number(item.stock_on_hand) > 0 : 1,
@@ -121,7 +121,7 @@ export default function DashboardProductTable() {
           internalName: local.internalName,
           sku: local.sku,
           price: local.price,
-          currencyUomId: local.currencyUomId || "USD",
+          currencyUomId: local.currencyUomId || "INR",
           productTypeId: local.productTypeId || "FINISHED_GOOD",
           description: local.description,
         });
@@ -186,7 +186,7 @@ export default function DashboardProductTable() {
     const pid = String(prod.productId || prod.id || "");
     setEditForm({
       internalName: prod.internalName || prod.title || prod.name || "",
-      currencyUomId: prod.currencyUomId || "USD",
+      currencyUomId: prod.currencyUomId || "INR",
       productId: pid,
       price: Number(prod.price) || 0,
       name: prod.title || prod.name || "",
