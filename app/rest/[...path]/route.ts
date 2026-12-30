@@ -9,6 +9,7 @@ function getBackendUrl(): string {
 
 /** Fail fast so the UI does not hang ~45s when OFBiz is down/slow. */
 const PROXY_TIMEOUT_MS = 12_000;
+const PROXY_UPLOAD_TIMEOUT_MS = 30_000;
 
 const httpsAgent = new https.Agent({
   keepAlive: true,
@@ -31,7 +32,8 @@ function proxyRequest(
   targetUrl: string,
   method: string,
   headers: Record<string, string>,
-  body?: string
+  body?: Buffer,
+  timeoutMs: number = PROXY_TIMEOUT_MS
 ): Promise<{ status: number; headers: Record<string, string>; body: string }> {
   return new Promise((resolve, reject) => {
     try {
@@ -48,8 +50,8 @@ function proxyRequest(
       delete reqHeaders["connection"];
       delete reqHeaders["content-length"];
 
-      if (body) {
-        reqHeaders["Content-Length"] = String(Buffer.byteLength(body));
+      if (body && body.length > 0) {
+        reqHeaders["Content-Length"] = String(body.length);
       }
 
       const req = client.request(
@@ -58,7 +60,7 @@ function proxyRequest(
           method,
           headers: reqHeaders,
           rejectUnauthorized: false, // Bypass self-signed certs
-          timeout: PROXY_TIMEOUT_MS,
+          timeout: timeoutMs,
           agent: isHttps ? httpsAgent : httpAgent,
         },
         (res) => {
@@ -101,7 +103,7 @@ function proxyRequest(
         reject(new Error("Request timeout"));
       });
 
-      if (body) {
+      if (body && body.length > 0) {
         req.write(body);
       }
       req.end();
@@ -143,12 +145,22 @@ async function handleProxy(
       headers["authorization"] = autoAuth.Authorization;
     }
 
-    let bodyStr: string | undefined;
+    let bodyBuf: Buffer | undefined;
     if (request.method !== "GET" && request.method !== "HEAD" && request.method !== "OPTIONS") {
-      bodyStr = await request.text().catch(() => undefined);
+      const rawBody = await request.arrayBuffer().catch(() => undefined);
+      if (rawBody && rawBody.byteLength > 0) {
+        bodyBuf = Buffer.from(rawBody);
+      }
     }
 
-    const result = await proxyRequest(targetUrl, request.method, headers, bodyStr);
+    const isMultipart = Boolean(contentType && contentType.toLowerCase().includes("multipart/form-data"));
+    const result = await proxyRequest(
+      targetUrl,
+      request.method,
+      headers,
+      bodyBuf,
+      isMultipart ? PROXY_UPLOAD_TIMEOUT_MS : PROXY_TIMEOUT_MS
+    );
 
     let parsedBody: any;
     try {

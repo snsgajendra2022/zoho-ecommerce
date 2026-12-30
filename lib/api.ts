@@ -26,6 +26,30 @@ export function handleUnauthorized(customRedirect?: string) {
   handleCustomerUnauthorized(customRedirect);
 }
 
+function headersToRecord(headers?: HeadersInit): Record<string, string> {
+  const result: Record<string, string> = {};
+  if (!headers) return result;
+
+  if (typeof Headers !== "undefined" && headers instanceof Headers) {
+    headers.forEach((value, key) => {
+      result[key] = value;
+    });
+    return result;
+  }
+
+  if (Array.isArray(headers)) {
+    for (const [key, value] of headers) {
+      result[key] = value;
+    }
+    return result;
+  }
+
+  for (const [key, value] of Object.entries(headers as Record<string, string>)) {
+    if (value !== undefined) result[key] = String(value);
+  }
+  return result;
+}
+
 export interface ApiRequestOptions extends RequestInit {
   redirectOn401?: boolean;
   authType?: 'seller' | 'customer';
@@ -82,21 +106,45 @@ export const apiClient = {
       defaultHeaders['Content-Type'] = 'application/json';
     }
 
+    // Merge caller headers on top of auth defaults. Spreading `options` into fetch
+    // must not replace this object, or `headers: {}` on file uploads drops the token.
+    const mergedHeaders: Record<string, string> = {
+      ...defaultHeaders,
+      ...headersToRecord(options.headers),
+    };
+    if (isFormData) {
+      for (const key of Object.keys(mergedHeaders)) {
+        if (key.toLowerCase() === "content-type") {
+          delete mergedHeaders[key];
+        }
+      }
+    }
+
+    const {
+      headers: _headers,
+      redirectOn401: _redirectOn401,
+      authType: _authType,
+      ...fetchOptions
+    } = options;
+
     const defaultOptions: RequestInit = {
-      keepalive: true,
-      headers: {
-        ...defaultHeaders,
-        ...options.headers,
-      },
+      // keepalive bodies are capped at 64KB, which is too small for image uploads.
+      keepalive: !isFormData,
+      headers: mergedHeaders,
     };
     
     try {
       // Keep under the /rest proxy timeout so hung backends fail quickly in the UI.
       const send = async () => {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 12000);
+        const timeoutId = setTimeout(() => controller.abort(), isFormData ? 30000 : 12000);
         try {
-          return await fetch(url, { ...defaultOptions, ...options, signal: controller.signal });
+          return await fetch(url, {
+            ...defaultOptions,
+            ...fetchOptions,
+            headers: mergedHeaders,
+            signal: controller.signal,
+          });
         } finally {
           clearTimeout(timeoutId);
         }
