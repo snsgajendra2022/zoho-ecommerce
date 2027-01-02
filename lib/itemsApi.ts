@@ -29,6 +29,8 @@ export interface GetItemsParams {
 export interface ItemDetails {
   categoryId?: string;
   imageUrl?: string;
+  /** Extra gallery images (the main image is imageUrl). An empty list clears them. */
+  images?: string[];
   originalPrice?: number;
   brand?: string;
   stock?: number;
@@ -41,7 +43,7 @@ export interface ItemDetails {
   shippingFee?: number;
 }
 
-function itemDetails({ categoryId, imageUrl, originalPrice, brand, stock, options, variants, gstRate, hsnCode, shippingFee }: ItemDetails): ItemDetails {
+function itemDetails({ categoryId, imageUrl, images, originalPrice, brand, stock, options, variants, gstRate, hsnCode, shippingFee }: ItemDetails): ItemDetails {
   return {
     ...(shippingFee !== undefined ? { shippingFee } : {}),
     ...(gstRate !== undefined ? { gstRate } : {}),
@@ -50,6 +52,7 @@ function itemDetails({ categoryId, imageUrl, originalPrice, brand, stock, option
     ...(categoryId ? { categoryId } : {}),
     // A bare file name (upload not finished) is not a usable image address
     ...(imageUrl && /^(https?:\/\/|\/)/.test(imageUrl) ? { imageUrl } : {}),
+    ...(images ? { images: images.filter((u) => /^(https?:\/\/|\/)/.test(u)) } : {}),
     ...(originalPrice ? { originalPrice } : {}),
     ...(brand ? { brand } : {}),
     ...(stock !== undefined ? { stock } : {}),

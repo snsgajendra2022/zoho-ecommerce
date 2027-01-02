@@ -12,6 +12,7 @@ import { convertCategoryNameToURLFriendly as convertSlugToURLFriendly } from "@/
 import { sanitizeFormData } from "@/lib/form-sanitize";
 import toast from "react-hot-toast";
 import VariantsEditor from "@/components/VariantsEditor";
+import ImageGalleryEditor, { normalizeImages } from "@/components/ImageGalleryEditor";
 import TaxFields, { EMPTY_TAX_FORM, TAX_NOT_SAVED, taxFormFromItem, taxPayload, taxWasKept } from "@/components/TaxFields";
 import { EMPTY_VARIANT_DRAFT, draftFromItem, draftToPayload, type VariantDraft } from "@/lib/variantDraft";
 import {
@@ -84,6 +85,7 @@ const DashboardProductDetails = ({ params }: DashboardProductDetailsProps) => {
   const [isUpdating, setIsUpdating] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [gallery, setGallery] = useState<string[]>([]);
   const [isCustomSlug, setIsCustomSlug] = useState(false);
   const [activeTab, setActiveTab] = useState<"file" | "url">("file");
 
@@ -122,6 +124,7 @@ const DashboardProductDetails = ({ params }: DashboardProductDetailsProps) => {
             if (item.imageUrl || item.mainImage || item.image) {
               setImagePreview(item.imageUrl || item.mainImage || item.image);
             }
+            setGallery(normalizeImages(item.images).filter((u) => u !== (item.imageUrl || item.mainImage || item.image)));
             setUnits(item.stock !== undefined ? String(item.stock) : "");
             setTaxInfo(taxFormFromItem(item));
             const loaded = draftFromItem(item.options, Array.isArray(item.variants) ? item.variants : []);
@@ -245,6 +248,7 @@ const DashboardProductDetails = ({ params }: DashboardProductDetailsProps) => {
         productTypeId: product.productTypeId?.trim() || "FINISHED_GOOD",
         categoryId: product.categoryId,
         imageUrl: product.mainImage,
+        images: gallery,
         originalPrice: Number(product.compareAtPrice) || undefined,
         brand: product.manufacturer.trim(),
         // "Out of Stock" always means zero units
@@ -452,36 +456,6 @@ const DashboardProductDetails = ({ params }: DashboardProductDetailsProps) => {
                           ? "border-[#111B3C] bg-white text-[#111B3C]"
                           : "border-[#E5E8EF] bg-[#F5F5F5] text-[#525252]"
                       } focus:outline-none transition-all shadow-2xs`}
-                    />
-                  </div>
-                </div>
-
-                {/* Product ID & Internal Name Row (PUT /items/:productId) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                  <div>
-                    <label className="block text-xs font-bold text-[#111B3C] mb-1.5">
-                      Product ID (Parameter productId)
-                    </label>
-                    <input
-                      type="text"
-                      readOnly
-                      value={product.productId || id}
-                      className="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-[#E5E8EF] bg-[#F5F5F5] text-[#737B8C] cursor-not-allowed shadow-2xs"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-[#111B3C] mb-1.5">
-                      Internal Name
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. COTTON-SHIRT"
-                      value={product.internalName}
-                      onChange={(e) =>
-                        setProduct({ ...product, internalName: e.target.value })
-                      }
-                      className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#E5E8EF] bg-[#F6F8FC] text-[#111B3C] focus:outline-none focus:border-[#FF6B35] focus:bg-white transition-all shadow-2xs"
                     />
                   </div>
                 </div>
@@ -695,6 +669,8 @@ const DashboardProductDetails = ({ params }: DashboardProductDetailsProps) => {
                   </button>
                 </div>
               )}
+
+              <ImageGalleryEditor value={gallery} onChange={setGallery} />
             </div>
 
             {/* Card 3: Inventory */}

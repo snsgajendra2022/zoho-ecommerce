@@ -161,49 +161,36 @@ export default function AdminBannersPage() {
 
     setIsUploadingImage(true);
 
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const dataUrl = reader.result as string;
+    // The image must live on the server: a banner stores only its address.
+    // (Embedding the picture in the banner as base64 makes the request huge
+    // and the backend rejects or cuts it.)
+    try {
+      const uploadData = new FormData();
+      uploadData.append("uploadedFile", file);
+      uploadData.append("file", file);
 
-      // Try uploading to backend /main-image if available
-      try {
-        const uploadData = new FormData();
-        uploadData.append("uploadedFile", file);
-        uploadData.append("file", file);
-
-        const res = await apiClient.post("/main-image", uploadData, {
-          headers: {},
-          authType: "seller",
-        });
-
-        if (res.ok) {
-          const data = await res.json().catch(() => null);
-          const serverUrl = data?.imageUrl || data?.url || data?.path;
-          if (serverUrl) {
-            setFormData((prev) => ({ ...prev, imageUrl: serverUrl }));
-            toast.success("Image uploaded to server successfully!");
-            setIsUploadingImage(false);
-            return;
-          }
-        }
-      } catch {
-        // Backend has no file storage endpoint; fall through to dataUrl
+      const res = await apiClient.post("/main-image", uploadData, {
+        headers: {},
+        authType: "seller",
+      });
+      const data = res.ok ? await res.json().catch(() => null) : null;
+      const serverUrl = data?.imageUrl || data?.url || data?.path || data?.data?.imageUrl || data?.data?.url;
+      if (serverUrl) {
+        setFormData((prev) => ({ ...prev, imageUrl: serverUrl }));
+        toast.success("Image uploaded successfully!");
+      } else {
+        toast.error(
+          res.ok
+            ? "Upload finished but the server sent no image link. Paste an image URL instead."
+            : `Image upload failed (${res.status}). Paste an image URL instead.`
+        );
       }
-
-      // When backend does not provide a file upload endpoint, use the image data URL
-      setFormData((prev) => ({ ...prev, imageUrl: dataUrl }));
-      toast.success("Image loaded from device successfully!");
+    } catch {
+      toast.error("Image upload failed. Paste an image URL instead.");
+    } finally {
       setIsUploadingImage(false);
-    };
-
-    reader.onerror = () => {
-      toast.error("Could not read image file. You can paste an image URL directly.");
-      setIsUploadingImage(false);
-    };
-
-    reader.readAsDataURL(file);
-
-    if (fileInputRef.current) fileInputRef.current.value = "";
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
   };
 
   // Handle Save (Create or Update)
@@ -221,6 +208,11 @@ export default function AdminBannersPage() {
 
     if (!trimmedImageUrl) {
       setFormError("Banner Image URL or upload is required.");
+      return;
+    }
+
+    if (/^data:/i.test(trimmedImageUrl)) {
+      setFormError("Upload the image again, or paste an image link. Embedded images cannot be saved.");
       return;
     }
 

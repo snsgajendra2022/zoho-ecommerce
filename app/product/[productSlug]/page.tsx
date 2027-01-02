@@ -40,7 +40,8 @@ const SingleProductPage = async ({ params }: SingleProductPageProps) => {
           name: item.name || item.internalName || slug,
           price: typeof item.price === "number" ? item.price : Number(item.rate || item.price || 0),
           inStock: item.stock_on_hand !== undefined ? (Number(item.stock_on_hand) > 0 ? 1 : 0) : 1,
-          mainImage: item.mainImage || item.image || "/product_placeholder.jpg",
+          mainImage: item.imageUrl || item.mainImage || item.image || "/product_placeholder.jpg",
+          extraImages: item.images,
           description: item.description || "",
           slug: String(item.productId || item.item_id || slug),
         };
@@ -59,6 +60,12 @@ const SingleProductPage = async ({ params }: SingleProductPageProps) => {
         const jsonImg = await imagesData.json();
         if (Array.isArray(jsonImg)) images = jsonImg;
       }
+      // Gallery images saved with the product itself
+      const own = (Array.isArray(product.extraImages) ? product.extraImages : [])
+        .map((x: any) => (typeof x === "string" ? x : x?.image || x?.imageUrl || x?.url))
+        .filter(Boolean)
+        .map((image: string, k: number) => ({ imageID: `own-${k}`, productID: product.id, image }));
+      images = [...own, ...images];
     }
 
     const allItems = await itemsApi.getItems({ viewSize: "12", viewIndex: "0", keyword: "" });
@@ -71,7 +78,7 @@ const SingleProductPage = async ({ params }: SingleProductPageProps) => {
           title: item.name || item.internalName || "Item",
           name: item.name || item.internalName || "Item",
           price: typeof item.price === "number" ? item.price : Number(item.rate || item.price || 0),
-          mainImage: item.mainImage || item.image || "/product_placeholder.jpg",
+          mainImage: item.imageUrl || item.mainImage || item.image || "/product_placeholder.jpg",
           slug: String(item.productId || item.id),
         }));
     }

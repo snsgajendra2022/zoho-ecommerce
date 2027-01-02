@@ -13,6 +13,7 @@ import { convertCategoryNameToURLFriendly as convertSlugToURLFriendly } from "@/
 import { sanitizeFormData } from "@/lib/form-sanitize";
 import toast from "react-hot-toast";
 import VariantsEditor from "@/components/VariantsEditor";
+import ImageGalleryEditor, { normalizeImages } from "@/components/ImageGalleryEditor";
 import TaxFields, { EMPTY_TAX_FORM, TAX_NOT_SAVED, taxFormFromItem, taxPayload, taxWasKept } from "@/components/TaxFields";
 import { EMPTY_VARIANT_DRAFT, draftFromItem, draftToPayload, type VariantDraft } from "@/lib/variantDraft";
 import {
@@ -80,6 +81,7 @@ const AddNewProductPage = () => {
   const [loadingData, setLoadingData] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [gallery, setGallery] = useState<string[]>([]);
   const [isCustomSlug, setIsCustomSlug] = useState(false);
   const [activeTab, setActiveTab] = useState<"file" | "url">("file");
 
@@ -217,7 +219,7 @@ const AddNewProductPage = () => {
       return;
     }
 
-    const assignedProductId = String(
+    let assignedProductId = String(
       product.productId?.trim() ||
       product.sku?.trim() ||
       product.slug?.trim() ||
@@ -233,9 +235,9 @@ const AddNewProductPage = () => {
       toast.error("Click \"Create variants\", or clear the size/colour values");
       return;
     }
-    const variantBody = draftToPayload(variantDraft, assignedProductId);
-    if ("error" in variantBody) {
-      toast.error(variantBody.error);
+    const firstCheck = draftToPayload(variantDraft, assignedProductId);
+    if ("error" in firstCheck) {
+      toast.error(firstCheck.error);
       return;
     }
 
@@ -245,26 +247,43 @@ const AddNewProductPage = () => {
       // 1. Execute POST /items
       // Headers: Accept: application/json, Content-Type: application/json
       // Body: { internalName, currencyUomId, productId, price, name, description, sku, productTypeId }
-      const itemsPayload = {
+      const skuTyped = product.sku?.trim() || "";
+      const buildPayload = (id: string) => {
+        const vb = draftToPayload(variantDraft, id);
+        return {
         internalName: (product.internalName?.trim() || product.title.trim()),
         currencyUomId: product.currencyUomId?.trim() || "INR",
-        productId: assignedProductId,
+        productId: id,
         price: Number(product.price) || 0,
         name: product.title.trim(),
         description: product.description.trim(),
-        sku: product.sku?.trim() || assignedProductId,
+        sku: skuTyped || id,
         productTypeId: product.productTypeId?.trim() || "FINISHED_GOOD",
         categoryId: product.categoryId,
         imageUrl: product.mainImage,
+        images: gallery,
         originalPrice: Number(product.compareAtPrice) || undefined,
         brand: product.manufacturer.trim(),
         // "Out of Stock" always means zero units
         stock: product.inStock === 0 ? 0 : units === "" ? undefined : Number(units),
         ...taxPayload(taxInfo),
-        ...(variantBody.variants.length ? variantBody : {}),
+        ...("error" in vb ? {} : vb.variants.length ? vb : {}),
+        };
       };
 
-      const res = await itemsApi.createItem(itemsPayload);
+      // Product IDs are shared by every seller, so a common name can already
+      // be taken. On "already exists", retry with a short unique suffix.
+      const baseId = assignedProductId;
+      for (let attempt = 0; ; attempt++) {
+        try {
+          await itemsApi.createItem(buildPayload(assignedProductId));
+          break;
+        } catch (err: any) {
+          const taken = /already exists|conflict|409/i.test(String(err?.message || err?.status || ""));
+          if (!taken || attempt >= 2) throw err;
+          assignedProductId = `${baseId}-${Math.random().toString(36).slice(2, 7)}`;
+        }
+      }
 
       toast.success(`Product ${assignedProductId} published.`);
       const saved = await itemsApi.getItemById(assignedProductId).catch(() => null);
@@ -403,39 +422,6 @@ const AddNewProductPage = () => {
                           ? "border-[#111B3C] bg-white text-[#111B3C]"
                           : "border-[#E5E8EF] bg-[#F5F5F5] text-[#525252]"
                       } focus:outline-none transition-all shadow-2xs`}
-                    />
-                  </div>
-                </div>
-
-                {/* Product ID & Internal Name Row (POST /items) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                  <div>
-                    <label className="block text-xs font-bold text-[#111B3C] mb-1.5">
-                      Product ID <span className="text-[#A3A3A3] font-normal">(Optional)</span>
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. 12, PROD-101, or SKU-01"
-                      value={product.productId}
-                      onChange={(e) =>
-                        setProduct({ ...product, productId: e.target.value })
-                      }
-                      className="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-[#E5E8EF] bg-[#F6F8FC] text-[#111B3C] placeholder:text-[#A3A3A3] focus:outline-none focus:border-[#FF6B35] focus:bg-white transition-all shadow-2xs"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-[#111B3C] mb-1.5">
-                      Internal Name
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. COTTON-SHIRT"
-                      value={product.internalName}
-                      onChange={(e) =>
-                        setProduct({ ...product, internalName: e.target.value })
-                      }
-                      className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#E5E8EF] bg-[#F6F8FC] text-[#111B3C] placeholder:text-[#A3A3A3] focus:outline-none focus:border-[#FF6B35] focus:bg-white transition-all shadow-2xs"
                     />
                   </div>
                 </div>
@@ -658,6 +644,8 @@ const AddNewProductPage = () => {
                   </button>
                 </div>
               )}
+
+              <ImageGalleryEditor value={gallery} onChange={setGallery} />
             </div>
 
             {/* Card 3: Inventory & Stock Settings */}
