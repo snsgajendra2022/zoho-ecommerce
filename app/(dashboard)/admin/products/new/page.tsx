@@ -173,6 +173,7 @@ const AddNewProductPage = () => {
     try {
       const response = await apiClient.post("/main-image", formData, {
         headers: {}, // let browser set multipart boundary
+        authType: "seller",
       });
       if (response.ok) {
         const data = await response.json().catch(() => null);
@@ -183,6 +184,8 @@ const AddNewProductPage = () => {
           }));
         }
         toast.success("Image uploaded successfully!");
+      } else {
+        toast.error(response.status === 401 ? "Your seller session expired. Please sign in again." : `Image upload failed (${response.status}).`);
       }
     } catch {
       // Keep local name / preview

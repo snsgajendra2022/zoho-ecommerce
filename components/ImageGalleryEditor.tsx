@@ -46,11 +46,16 @@ export default function ImageGalleryEditor({
       fd.append("uploadedFile", file);
       fd.append("file", file);
       try {
-        const res = await apiClient.post("/main-image", fd, { headers: {} });
+        const res = await apiClient.post("/main-image", fd, { headers: {}, authType: "seller" });
         const data = res.ok ? await res.json().catch(() => null) : null;
         const url = data?.imageUrl || data?.url || data?.path || data?.data?.imageUrl || data?.data?.url;
         if (url) added.push(String(url));
-        else toast.error(`Could not upload ${file.name}`);
+        else
+          toast.error(
+            res.status === 401
+              ? "Your seller session expired. Please sign in again."
+              : `Could not upload ${file.name} (${res.status})`
+          );
       } catch {
         toast.error(`Could not upload ${file.name}`);
       }

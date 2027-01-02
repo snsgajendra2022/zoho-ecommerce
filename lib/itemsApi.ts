@@ -149,6 +149,21 @@ async function requestItemsApi<T = any>(
   return (result?.data ?? result) as T;
 }
 
+/**
+ * The backend sends the main photo as imageUrl and the extra ones as images[].
+ * Screens read mainImage / image, so fill those in once, here.
+ */
+function withImages<T>(item: T): T {
+  if (!item || typeof item !== "object") return item;
+  const it: any = item;
+  const main = it.imageUrl || it.mainImage || it.image || "";
+  if (main) {
+    it.mainImage = main;
+    it.image = it.image || main;
+  }
+  return item;
+}
+
 export const itemsApi = {
   /**
    * GET /items
@@ -179,11 +194,16 @@ export const itemsApi = {
 
     const query = `?${searchParams.toString()}`;
     const res = await requestItemsApi<any>(`/items${query}`, "GET");
-    if (Array.isArray(res)) return res;
-    if (Array.isArray(res?.items)) return res.items;
-    if (Array.isArray(res?.data?.items)) return res.data.items;
-    if (Array.isArray(res?.data)) return res.data;
-    return [];
+    const list = Array.isArray(res)
+      ? res
+      : Array.isArray(res?.items)
+      ? res.items
+      : Array.isArray(res?.data?.items)
+      ? res.data.items
+      : Array.isArray(res?.data)
+      ? res.data
+      : [];
+    return list.map(withImages);
   },
 
   /**
@@ -214,7 +234,7 @@ export const itemsApi = {
     const encoded = encodeURIComponent(productId);
     const query = `?productId=${encoded}&productI=${encoded}`;
     const res = await requestItemsApi<any>(`/items/${encoded}${query}`, "GET");
-    return (res?.item || res?.data?.item || res?.data || res) as ZohoItem;
+    return withImages((res?.item || res?.data?.item || res?.data || res) as ZohoItem);
   },
 
   /**

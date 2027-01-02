@@ -123,6 +123,13 @@ export default async function StoreProductPage({ params }: StoreProductPageProps
     // Non-fatal
   }
 
+  // Gallery photos saved on the product itself (images: ["url", ...])
+  const own = (Array.isArray(rawProduct?.images) ? rawProduct.images : [])
+    .map((x: any) => (typeof x === "string" ? x : x?.image || x?.imageUrl || x?.url))
+    .filter(Boolean)
+    .map((image: string, k: number) => ({ imageID: `own-${k}`, productID: product.id, image }));
+  images = [...own, ...images];
+
   // 5. Related products from this seller
   let relatedCandidates: any[] = [
     ...(Array.isArray(storefront?.latestProducts) ? storefront.latestProducts : []),

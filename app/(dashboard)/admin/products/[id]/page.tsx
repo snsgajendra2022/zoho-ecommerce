@@ -192,6 +192,7 @@ const DashboardProductDetails = ({ params }: DashboardProductDetailsProps) => {
     try {
       const response = await apiClient.post("/main-image", formData, {
         headers: {},
+        authType: "seller",
       });
       if (response.ok) {
         const data = await response.json().catch(() => null);
@@ -202,6 +203,8 @@ const DashboardProductDetails = ({ params }: DashboardProductDetailsProps) => {
           }));
         }
         toast.success("Image uploaded!");
+      } else {
+        toast.error(response.status === 401 ? "Your seller session expired. Please sign in again." : `Image upload failed (${response.status}).`);
       }
     } catch {
       // Keep local preview
@@ -302,10 +305,108 @@ const DashboardProductDetails = ({ params }: DashboardProductDetailsProps) => {
     return (
       <div className="bg-[#F6F8FC] flex justify-start w-full min-h-screen font-sans">
         <DashboardSidebar />
-        <div className="flex-1 min-w-0 p-10 flex items-center justify-center">
-          <div className="flex flex-col items-center gap-3">
-            <span className="w-8 h-8 border-3 border-[#111B3C] border-t-transparent rounded-full animate-spin" />
-            <p className="text-xs font-semibold text-[#737B8C]">Loading product details...</p>
+        <div className="flex-1 min-w-0 p-6 lg:p-10 overflow-hidden" aria-busy="true" aria-label="Loading product">
+          <div className="animate-pulse">
+            {/* Header */}
+            <div className="flex items-center justify-between gap-4 mb-8 pb-6 border-b border-[#E5E8EF]">
+              <div className="space-y-3">
+                <div className="h-3 w-28 rounded-md bg-[#E5E8EF]" />
+                <div className="h-8 w-64 rounded-lg bg-[#E5E8EF]" />
+                <div className="h-3 w-48 rounded-md bg-[#E5E8EF]" />
+              </div>
+              <div className="flex gap-3">
+                <div className="h-10 w-24 rounded-xl bg-[#E5E8EF]" />
+                <div className="h-10 w-32 rounded-xl bg-[#E5E8EF]" />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+              <div className="xl:col-span-2 space-y-6">
+          <div className="bg-white rounded-2xl border border-[#E5E8EF] p-6 shadow-2xs space-y-5">
+            <div className="flex items-center gap-2 pb-3 border-b border-[#F5F5F5]">
+              <div className="w-7 h-7 rounded-lg bg-[#E5E8EF]" />
+              <div className="h-4 w-40 rounded-md bg-[#E5E8EF]" />
+            </div>
+            <div className="h-10 w-full rounded-xl bg-[#E5E8EF]" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <div className="h-3 w-24 rounded-md bg-[#E5E8EF]" />
+              <div className="h-10 w-full rounded-xl bg-[#E5E8EF]" />
+            </div>
+            <div className="space-y-2">
+              <div className="h-3 w-24 rounded-md bg-[#E5E8EF]" />
+              <div className="h-10 w-full rounded-xl bg-[#E5E8EF]" />
+            </div>
+            </div>
+            <div className="h-28 w-full rounded-xl bg-[#E5E8EF]" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <div className="h-3 w-24 rounded-md bg-[#E5E8EF]" />
+              <div className="h-10 w-full rounded-xl bg-[#E5E8EF]" />
+            </div>
+            <div className="space-y-2">
+              <div className="h-3 w-24 rounded-md bg-[#E5E8EF]" />
+              <div className="h-10 w-full rounded-xl bg-[#E5E8EF]" />
+            </div>
+            </div>
+          </div>
+          <div className="bg-white rounded-2xl border border-[#E5E8EF] p-6 shadow-2xs space-y-5">
+            <div className="flex items-center gap-2 pb-3 border-b border-[#F5F5F5]">
+              <div className="w-7 h-7 rounded-lg bg-[#E5E8EF]" />
+              <div className="h-4 w-40 rounded-md bg-[#E5E8EF]" />
+            </div>
+            <div className="h-36 w-full rounded-xl border-2 border-dashed border-[#E5E8EF] bg-[#F6F8FC]" />
+            <div className="grid grid-cols-4 gap-3">
+              <div className="aspect-square rounded-xl bg-[#E5E8EF]" />
+              <div className="aspect-square rounded-xl bg-[#E5E8EF]" />
+              <div className="aspect-square rounded-xl bg-[#E5E8EF]" />
+              <div className="aspect-square rounded-xl bg-[#E5E8EF]" />
+            </div>
+          </div>
+          <div className="bg-white rounded-2xl border border-[#E5E8EF] p-6 shadow-2xs space-y-5">
+            <div className="flex items-center gap-2 pb-3 border-b border-[#F5F5F5]">
+              <div className="w-7 h-7 rounded-lg bg-[#E5E8EF]" />
+              <div className="h-4 w-40 rounded-md bg-[#E5E8EF]" />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <div className="h-3 w-24 rounded-md bg-[#E5E8EF]" />
+              <div className="h-10 w-full rounded-xl bg-[#E5E8EF]" />
+            </div>
+            <div className="space-y-2">
+              <div className="h-3 w-24 rounded-md bg-[#E5E8EF]" />
+              <div className="h-10 w-full rounded-xl bg-[#E5E8EF]" />
+            </div>
+            </div>
+          </div>
+              </div>
+
+              <div className="space-y-6">
+          <div className="bg-white rounded-2xl border border-[#E5E8EF] p-6 shadow-2xs space-y-5">
+            <div className="flex items-center gap-2 pb-3 border-b border-[#F5F5F5]">
+              <div className="w-7 h-7 rounded-lg bg-[#E5E8EF]" />
+              <div className="h-4 w-40 rounded-md bg-[#E5E8EF]" />
+            </div>
+            <div className="aspect-square w-full rounded-xl bg-[#E5E8EF]" />
+            <div className="h-3.5 w-3/4 rounded-md bg-[#E5E8EF]" />
+            <div className="h-3.5 w-1/3 rounded-md bg-[#E5E8EF]" />
+          </div>
+          <div className="bg-white rounded-2xl border border-[#E5E8EF] p-6 shadow-2xs space-y-5">
+            <div className="flex items-center gap-2 pb-3 border-b border-[#F5F5F5]">
+              <div className="w-7 h-7 rounded-lg bg-[#E5E8EF]" />
+              <div className="h-4 w-40 rounded-md bg-[#E5E8EF]" />
+            </div>
+            <div className="space-y-2">
+              <div className="h-3 w-24 rounded-md bg-[#E5E8EF]" />
+              <div className="h-10 w-full rounded-xl bg-[#E5E8EF]" />
+            </div>
+            <div className="space-y-2">
+              <div className="h-3 w-24 rounded-md bg-[#E5E8EF]" />
+              <div className="h-10 w-full rounded-xl bg-[#E5E8EF]" />
+            </div>
+          </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

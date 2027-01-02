@@ -144,7 +144,7 @@ export function normalizeProduct(raw: any, index: number = 0, storeSlug?: string
   const description = typeof raw.description === "string" ? raw.description : "";
   const source = raw.source || "zoho";
   const syncedAt = raw.syncedAt || null;
-  const rawImg = raw.mainImage || raw.image || raw.imageUrl || raw.image_url || "";
+  const rawImg = raw.imageUrl || raw.mainImage || raw.image || raw.image_url || "";
   const mainImage = rawImg === "/product_placeholder.jpg" ? "" : rawImg;
   const inStock = raw.inStock !== undefined
     ? (typeof raw.inStock === "number" ? raw.inStock : raw.inStock ? 1 : 0)

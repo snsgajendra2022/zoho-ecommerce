@@ -12,11 +12,18 @@ import {
   FiLock,
   FiArrowRight,
   FiCheck,
+  FiKey,
 } from "react-icons/fi";
 import { motion } from "framer-motion";
 import { useStoreAuthRoute } from "@/lib/useStoreAuthRoute";
+import { useLastStore } from "@/lib/useLastStore";
+import { apiError } from "@/lib/apiError";
 import { TwoPanelAuthLayout } from "@/components/auth/TwoPanelAuthLayout";
 import { AuthInput, AuthPasswordInput, AuthSubmitButton } from "@/components/auth/AuthFormComponents";
+
+const OTP_LENGTH = 6;
+
+const maskEmail = (e: string) => e.replace(/^(.{2}).*(@.*)$/, (_m, a, b) => `${a}•••${b}`);
 
 const RegisterForm = () => {
   const router = useRouter();
@@ -36,6 +43,19 @@ const RegisterForm = () => {
   const [showConfirm, setShowConfirm] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [step, setStep] = useState<"form" | "otp">("form");
+  const [otp, setOtp] = useState("");
+  const [resendIn, setResendIn] = useState(0);
+
+  // A customer belongs to a store; without one in the address use the last store visited
+  const lastSlug = useLastStore(null, null).storeSlug;
+  const slug = storeSlug || lastSlug || "";
+
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const t = setTimeout(() => setResendIn((n) => n - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendIn]);
 
   useEffect(() => {
     if (sessionStatus === "authenticated") {
@@ -104,26 +124,32 @@ const RegisterForm = () => {
       return;
     }
 
-    try {
-      const payload = {
-        email: cleanEmail,
-        password,
-        username: cleanUser,
-        firstName: cleanFirst,
-        lastName: cleanLast,
-      };
+    if (!slug) {
+      const msg = "Open the sign-up page from a store to create an account.";
+      setError(msg);
+      toast.error(msg);
+      setIsLoading(false);
+      return;
+    }
 
-      const res = await apiClient.post("/auth/signup", payload);
+    try {
+      const res = await apiClient.post("/auth/customer/signup/otp/send", {
+        email: cleanEmail,
+        storeSlug: slug,
+        portal: "customer",
+      });
       const data = await res.json().catch(() => ({}));
       setIsLoading(false);
 
-      if (res.ok || data?.statusCode === 200 || data?.statusCode === 0) {
+      if (res.ok) {
         setError("");
-        toast.success(data?.successMessage || "Account created! Please sign in. 🎉");
-        const callbackUrl = searchParams.get("callbackUrl");
-        router.push(callbackUrl ? `${base}/login?callbackUrl=${encodeURIComponent(callbackUrl)}` : `${base}/login`);
+        setOtp("");
+        setResendIn(Number(data?.data?.resendAfterSeconds) || 60);
+        setStep("otp");
+        toast.success("Verification code sent to your email");
       } else {
-        const msg = data.details?.map((e: any) => e.message).join(", ") || data.error || data.statusDescription || "Registration failed";
+        const msg = data?.errorDescription || data?.errorMessage || data?.statusDescription || "Could not send the verification code";
+        if (res.status === 429) setResendIn(60);
         setError(msg);
         toast.error(msg);
       }
@@ -131,6 +157,78 @@ const RegisterForm = () => {
       setIsLoading(false);
       setError("Something went wrong. Please try again.");
       toast.error("Something went wrong");
+    }
+  };
+
+  const handleResend = async () => {
+    if (resendIn > 0 || isLoading) return;
+    setIsLoading(true);
+    setError("");
+    try {
+      const res = await apiClient.post("/auth/customer/signup/otp/send", {
+        email: email.trim(),
+        storeSlug: slug,
+        portal: "customer",
+      });
+      if (res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setOtp("");
+        setResendIn(Number(data?.data?.resendAfterSeconds) || 60);
+        toast.success("A new code has been sent");
+      } else {
+        const msg = await apiError(res, "Could not resend the code");
+        if (res.status === 429) setResendIn(60);
+        setError(msg);
+        toast.error(msg);
+      }
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isLoading) return;
+    if (!new RegExp(`^\\d{${OTP_LENGTH}}$`).test(otp)) {
+      const msg = `Enter the ${OTP_LENGTH}-digit code from the email`;
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
+
+    setIsLoading(true);
+    setError("");
+    try {
+      const res = await apiClient.post("/auth/customer/signup", {
+        email: email.trim(),
+        username: username.trim() || email.split("@")[0].replace(/[^a-zA-Z0-9_-]/g, ""),
+        password,
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        otp,
+        storeSlug: slug,
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (res.ok && !(data?.statusCode >= 400)) {
+        toast.success(data?.successMessage || "Account created! Please sign in. 🎉");
+        const callbackUrl = searchParams.get("callbackUrl");
+        const loginBase = slug ? `/${slug}` : base;
+        router.push(callbackUrl ? `${loginBase}/login?callbackUrl=${encodeURIComponent(callbackUrl)}` : `${loginBase}/login`);
+        return;
+      }
+      const msg = data?.errorDescription || data?.errorMessage || data?.statusDescription || "Registration failed";
+      if (res.status === 409) setStep("form"); // email or username already taken
+      if (res.status === 429) setOtp("");
+      setError(msg);
+      toast.error(msg);
+    } catch {
+      setError("Network error. Please try again.");
+      toast.error("Network error. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -152,10 +250,12 @@ const RegisterForm = () => {
     >
       <div className="mb-6 text-center">
         <h1 className="text-2xl font-black text-[var(--auth-ink,#111B3C)] tracking-tight font-display">
-          Create Account
+          {step === "otp" ? "Verify Your Email" : "Create Account"}
         </h1>
         <p className="text-xs text-[var(--auth-muted,#737B8C)] mt-1.5">
-          Enter your details to create a free shopper account.
+          {step === "otp"
+            ? `We sent a ${OTP_LENGTH}-digit code to ${maskEmail(email.trim())}.`
+            : "Enter your details to create a free shopper account."}
         </p>
       </div>
 
@@ -170,6 +270,7 @@ const RegisterForm = () => {
         </motion.div>
       )}
 
+      {step === "form" ? (
       <form onSubmit={handleSubmit} className="space-y-3.5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <AuthInput
@@ -279,9 +380,52 @@ const RegisterForm = () => {
           icon={FiArrowRight}
           className="mt-3"
         >
-          Create Account
+          Send Verification Code
         </AuthSubmitButton>
       </form>
+      ) : (
+        <form onSubmit={handleVerify} className="space-y-4" noValidate>
+          <AuthInput
+            id="customer-register-otp"
+            label="Verification Code"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={OTP_LENGTH}
+            autoFocus
+            disabled={isLoading}
+            value={otp}
+            onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, OTP_LENGTH))}
+            placeholder={"•".repeat(OTP_LENGTH)}
+            icon={FiKey}
+            className="tracking-[0.5em] font-bold text-center"
+          />
+          <p className="text-[11px] text-[var(--auth-muted,#737B8C)]">
+            The code is valid for 10 minutes. Check your spam folder if it does not arrive.
+          </p>
+          <AuthSubmitButton isLoading={isLoading} loadingText="Creating Account..." icon={FiArrowRight} className="mt-1">
+            Verify & Create Account
+          </AuthSubmitButton>
+          <div className="flex items-center justify-between text-xs">
+            <button
+              type="button"
+              onClick={() => { if (!isLoading) { setError(""); setOtp(""); setStep("form"); } }}
+              disabled={isLoading}
+              className="text-[var(--auth-muted,#737B8C)] hover:text-[var(--auth-ink,#111B3C)] font-semibold disabled:opacity-50"
+            >
+              Change details
+            </button>
+            <button
+              type="button"
+              onClick={handleResend}
+              disabled={isLoading || resendIn > 0}
+              className="font-bold text-[var(--auth-accent,#FF6B35)] hover:underline disabled:opacity-50 disabled:no-underline"
+            >
+              {resendIn > 0 ? `Resend code in ${resendIn}s` : "Resend code"}
+            </button>
+          </div>
+        </form>
+      )}
 
       <div className="mt-6 pt-5 border-t border-[var(--auth-line,#E5E7EB)] text-center space-y-2 text-xs text-[var(--auth-muted,#737B8C)]">
         <p>
